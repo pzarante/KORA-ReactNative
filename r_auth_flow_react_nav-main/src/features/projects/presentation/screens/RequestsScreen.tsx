@@ -7,8 +7,9 @@ import { Project } from "../../domain/entities/Project";
 import { Initial, Message, timeAgo, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function RequestsScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function RequestsScreen({ navigation, route }: RootScreenProps<"Requests">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   // [LLAMADA API] Al enfocar, carga solicitudes pendientes del proyecto

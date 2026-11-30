@@ -11,6 +11,7 @@ import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
 import { Project } from "../../domain/entities/Project";
 import { commentCount, Message, ProjectIcon, Tags, TopBar, memberCount, useFeed, useFocusLoad, useProjectUseCases } from "../components/feed";
+import type { TabScreenProps } from "@/src/navigation/types";
 
 type Tab = "mine" | "joined" | "saved" | "requests";
 
@@ -59,7 +60,7 @@ function MyProjectCard({ project, members, comments, status, highlighted, onPres
   );
 }
 
-function Logged({ navigation, params }: { navigation: any; params?: { tab?: Tab } }) {
+function Logged({ navigation, params }: { navigation: TabScreenProps<"MyProjects">["navigation"]; params?: { tab?: Tab } }) {
   const { isLoggedIn } = useAuth();
   // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
@@ -129,7 +130,7 @@ function Logged({ navigation, params }: { navigation: any; params?: { tab?: Tab 
   );
 }
 
-export default function MyProjectsScreen({ navigation, route }: { navigation: any; route?: any }) {
+export default function MyProjectsScreen({ navigation, route }: TabScreenProps<"MyProjects">) {
   const { isLoggedIn } = useAuth();
   return (
     <ScreenSurface>

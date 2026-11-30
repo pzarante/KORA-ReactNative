@@ -7,8 +7,9 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function SignupScreen({ navigation }: { navigation: any }) {
+export default function SignupScreen({ navigation }: RootScreenProps<"Signup">) {
   const { signup, error, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");

@@ -111,9 +111,9 @@ export class MockProjectDataSource implements ProjectDataSource {
     return created;
   }
 
-  async listRequests(filter: { proyectoId?: string; usuarioId?: string } = {}) {
+  async listRequests(filter: { proyectoId?: string } = {}) {
     return this.requests.filter(
-      (r) => (!filter.proyectoId || r.proyectoId === filter.proyectoId) && (!filter.usuarioId || r.usuarioId === filter.usuarioId),
+      (r) => (!filter.proyectoId || r.proyectoId === filter.proyectoId),
     );
   }
 

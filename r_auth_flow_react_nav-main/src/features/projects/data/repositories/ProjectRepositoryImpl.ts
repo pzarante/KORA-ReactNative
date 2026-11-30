@@ -32,7 +32,7 @@ export class ProjectRepositoryImpl implements ProjectRepository {
     return this.dataSource.addComment(comment);
   }
 
-  listRequests(filter?: { proyectoId?: string; usuarioId?: string }): Promise<JoinRequest[]> {
+  listRequests(filter?: { proyectoId?: string }): Promise<JoinRequest[]> {
     return this.dataSource.listRequests(filter);
   }
 

@@ -7,8 +7,9 @@ import { Initial, RoundButton } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function MemberJoinedScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function MemberJoinedScreen({ navigation, route }: RootScreenProps<"MemberJoined">) {
   const { request, project }: { request: JoinRequest; project: Project } = route.params;
 
   return (

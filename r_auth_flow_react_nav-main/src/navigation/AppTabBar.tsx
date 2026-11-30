@@ -1,4 +1,5 @@
 import { Feather } from "@expo/vector-icons";
+import type { StackNavigationProp } from "@react-navigation/stack";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -7,9 +8,10 @@ import { useAuth } from "@/src/features/auth/presentation/context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
 
 import { APP_TABS, openCreate } from "./tabs";
+import type { RootStackParamList } from "./types";
 
 /** Same look as the tab bar, for stack screens (e.g. ProjectDetail) that cover the real one. */
-export default function AppTabBar({ navigation }: { navigation: any }) {
+export default function AppTabBar({ navigation }: { navigation: StackNavigationProp<RootStackParamList> }) {
   const { isLoggedIn } = useAuth();
   const insets = useSafeAreaInsets();
   // Highlight the tab the user came from: the tabs' state is kept on the "App" route below.

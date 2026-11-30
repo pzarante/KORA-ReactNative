@@ -12,11 +12,12 @@ import { useAuth } from "@/src/features/auth/presentation/context/authContext";
 import { useDI } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { ProfileUseCases } from "@/src/features/auth/domain/use-cases/ProfileUseCases";
+import type { TabScreenProps } from "@/src/navigation/types";
 
 const NEW_DAYS = 3;
 const ALL = "Todos";
 
-export default function ExploreScreen({ navigation }: { navigation: any }) {
+export default function ExploreScreen({ navigation }: TabScreenProps<"Explore">) {
   const { isLoggedIn } = useAuth();
   const [tab, setTab] = useState<"projects" | "people">("projects");
   const [query, setQuery] = useState("");
@@ -49,8 +50,8 @@ export default function ExploreScreen({ navigation }: { navigation: any }) {
       // [FLUJO] Continúa el flujo KORA TAG con el perfil escaneado
       if (profile) navigation.navigate("KoraTagProfile", { profile });
       else Alert.alert("KORA TAG", "Ese código no es el KORA TAG de otra persona de la comunidad.");
-    } catch (err: any) {
-      Alert.alert("KORA TAG", err?.message ?? "No se pudo leer el KORA TAG");
+    } catch (err: unknown) {
+      Alert.alert("KORA TAG", err instanceof Error ? err.message : "No se pudo leer el KORA TAG");
     }
   };
 

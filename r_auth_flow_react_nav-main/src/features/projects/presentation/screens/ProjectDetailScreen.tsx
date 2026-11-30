@@ -13,6 +13,7 @@ import { ui } from "@/src/shared/ui/styles";
 import { formatDate } from "@/src/shared/utils/dates";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 import ConfirmModal from "@/src/shared/ui/ConfirmModal";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** The design shows friendly titles for links ("Plan de sostenibilidad Uninorte"), so one is derived from the URL. */
 function linkTitle(url: string) {
@@ -41,7 +42,7 @@ function Section({ icon, title, children }: { icon: any; title: string; children
   );
 }
 
-export default function ProjectDetailScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function ProjectDetailScreen({ navigation, route }: RootScreenProps<"ProjectDetail">) {
   const project: Project = route.params.project;
   const stageIndex = PROJECT_STAGES.indexOf(project.etapa);
   const creador = project.creadorNombre || "Tú";

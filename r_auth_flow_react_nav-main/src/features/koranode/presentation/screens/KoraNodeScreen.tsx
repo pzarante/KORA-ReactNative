@@ -8,9 +8,10 @@ import { useFocusLoad } from "@/src/shared/hooks/useFocusLoad";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { colors } from "@/src/shared/ui/tokens";
 import { Chip, InfoCard, k, KoraNodeHeader, StatusPill, StepsCard, useKoraNode, WideButton } from "../components/koraNode";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Entry point from the project: links the device the first time, then it is the hub to start meetings. */
-export default function KoraNodeScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraNodeScreen({ navigation, route }: RootScreenProps<"KoraNode">) {
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
   // Wrapped in an object so "no link yet" (null) is not mistaken for "still loading".
@@ -43,7 +44,7 @@ export default function KoraNodeScreen({ navigation, route }: { navigation: any;
   );
 }
 
-function Sync({ navigation, project }: { navigation: any; project: Project }) {
+function Sync({ navigation, project }: { navigation: RootScreenProps<"KoraNode">["navigation"]; project: Project }) {
   const koraNode = useKoraNode();
   const { profile } = useAuth();
   const code = koraNode.syncCode(project.id);
@@ -117,7 +118,7 @@ function Sync({ navigation, project }: { navigation: any; project: Project }) {
   );
 }
 
-function Hub({ navigation, project }: { navigation: any; project: Project }) {
+function Hub({ navigation, project }: { navigation: RootScreenProps<"KoraNode">["navigation"]; project: Project }) {
   return (
     <>
       <KoraNodeHeader onBack={() => navigation.goBack()} badge="check" />

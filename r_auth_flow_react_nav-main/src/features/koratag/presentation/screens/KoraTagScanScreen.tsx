@@ -9,6 +9,7 @@ import { RoundButton, useProjectUseCases } from "@/src/features/projects/present
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 // [SIMULADO] Retardo fijo de la cámara falsa antes de "leer" un tag
 export const SCAN_DELAY_MS = { value: 2500 };
@@ -19,7 +20,7 @@ const FRAME = 240;
  * Simulated KORA TAG scanner (the course doesn't need a real camera): it shows a viewfinder and,
  * after a moment, "reads" the tag of someone from the community who isn't you.
  */
-export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
+export default function KoraTagScanScreen({ navigation }: RootScreenProps<"KoraTagScan">) {
   const di = useDI();
   const profiles = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projects = useProjectUseCases();
@@ -52,8 +53,8 @@ export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
         if (others.length === 0) return setError("No encontramos KORA TAGs de otras personas todavía.");
         const scanned = others[Math.floor(Math.random() * others.length)];
         navigation.replace("KoraTagProfile", { profile: scanned });
-      } catch (err: any) {
-        if (active) setError(err?.message ?? "No se pudo leer el KORA TAG");
+      } catch (err: unknown) {
+        if (active) setError(err instanceof Error ? err.message : "No se pudo leer el KORA TAG");
       }
     }, SCAN_DELAY_MS.value);
     return () => {

@@ -10,6 +10,7 @@ import { formatRange } from "@/src/shared/utils/dates";
 import { Meeting } from "../../domain/entities/Meeting";
 import { InfoCard, k, KoraNodeHeader, useKoraNode } from "../components/koraNode";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 function Section({ icon, title, children }: { icon: any; title: string; children: React.ReactNode }) {
   return (
@@ -27,7 +28,7 @@ function Section({ icon, title, children }: { icon: any; title: string; children
  * The shared notes of one meeting. Right after "Finalizar" it is the "Reunión finalizada" screen;
  * from the history it is the detail. Any member can tick the next steps for everyone.
  */
-export default function MeetingNoteScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function MeetingNoteScreen({ navigation, route }: RootScreenProps<"MeetingNote">) {
   const project: Project = route.params.project;
   const justFinished: boolean = !!route.params.justFinished;
   const koraNode = useKoraNode();
@@ -46,9 +47,9 @@ export default function MeetingNoteScreen({ navigation, route }: { navigation: a
     try {
       // [LLAMADA API] Actualización optimista: guarda los pasos y, si falla, revierte con setMeeting(before)
       await koraNode.updateMeeting(meeting.id, { proximosPasos });
-    } catch (err: any) {
+    } catch (err: unknown) {
       setMeeting(before);
-      setError(err?.message ?? "No se pudo actualizar el paso");
+      setError(err instanceof Error ? err.message : "No se pudo actualizar el paso");
     }
   };
 

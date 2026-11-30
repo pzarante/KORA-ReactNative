@@ -8,8 +8,9 @@ import { Project, ProjectComment } from "../../domain/entities/Project";
 import { Initial, Message, ProjectSummary, timeAgo, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function CommentsScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function CommentsScreen({ navigation, route }: RootScreenProps<"Comments">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   const { isLoggedIn, profile } = useAuth();
@@ -38,8 +39,8 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
       setText("");
       setReplyTo(null);
       reload();
-    } catch (err: any) {
-      setSendError(err?.message ?? "No se pudo publicar el comentario");
+    } catch (err: unknown) {
+      setSendError(err instanceof Error ? err.message : "No se pudo publicar el comentario");
     } finally {
       setSending(false);
     }

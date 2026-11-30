@@ -44,7 +44,7 @@ describe("role details", () => {
     const navigation = { navigate: jest.fn(), popTo: jest.fn() };
     const { getByTestId, getByText } = render(
       <AuthContext.Provider value={auth}>
-        <OnboardingRoleDetailsScreen navigation={navigation} />
+        <OnboardingRoleDetailsScreen navigation={navigation as never} route={undefined as never} />
       </AuthContext.Provider>,
     );
     expect(getByText("Conozcamos tu formación")).toBeTruthy();
@@ -111,7 +111,7 @@ describe("login error card", () => {
   const renderLogin = (error: string) =>
     render(
       <AuthContext.Provider value={createAuth({ error })}>
-        <LoginScreen navigation={{ navigate: jest.fn() }} />
+        <LoginScreen navigation={{ navigate: jest.fn() } as never} route={undefined as never} />
       </AuthContext.Provider>,
     );
 

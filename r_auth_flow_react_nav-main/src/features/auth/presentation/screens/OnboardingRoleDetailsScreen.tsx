@@ -7,6 +7,7 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import OnboardingLayout from "../components/OnboardingLayout";
 import RoleDetailsFields from "../components/RoleDetailsFields";
 import { useAuth } from "../context/authContext";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 const TITLES: Record<string, string> = {
   Estudiante: "Conozcamos tu formación",
@@ -15,7 +16,7 @@ const TITLES: Record<string, string> = {
 };
 
 /** Step 3: the questions for the role picked in step 2 (Figma p. 28–30). All optional. */
-export default function OnboardingRoleDetailsScreen({ navigation }: { navigation: any }) {
+export default function OnboardingRoleDetailsScreen({ navigation }: RootScreenProps<"OnboardingRoleDetails">) {
   const { profile, updateProfile } = useAuth();
   const [details, setDetails] = useState<RoleDetails>(() => detailsForRole(profile.rol, profile));
 

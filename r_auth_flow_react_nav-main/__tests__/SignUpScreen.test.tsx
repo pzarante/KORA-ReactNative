@@ -34,7 +34,7 @@ function renderScreen(overrides: Partial<AuthContextType> = {}) {
     return render(
         <AuthContext.Provider value={createMockAuthContext(overrides)}>
             <PaperProvider>
-                <SignupScreen navigation={navigationMock} />
+                <SignupScreen navigation={navigationMock as never} route={undefined as never} />
             </PaperProvider>
         </AuthContext.Provider>
     );

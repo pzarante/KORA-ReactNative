@@ -11,10 +11,11 @@ import { JoinRequest, Project } from "../../domain/entities/Project";
 import { Initial, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 type Member = { id: string; request?: JoinRequest; name: string; rol: string; creator: boolean };
 
-export default function TeamMembersScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function TeamMembersScreen({ navigation, route }: RootScreenProps<"TeamMembers">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   // [INYECCION] Resuelve ProfileUseCases del contenedor DI

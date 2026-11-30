@@ -4,6 +4,7 @@ import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferen
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
 import { friendlyStatusMessage } from "@/src/core/roble/friendlyError";
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { AuthUser } from "../../domain/entities/AuthUser";
 import { AuthRemoteDataSource } from "./AuthRemoteDataSource";
 
@@ -16,7 +17,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   constructor(
     // [CONFIG] Project ID de Roble leído desde .env
-    projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
+    projectId = robleProjectId(),
     // "signup-direct": practice accounts, no e-mail. "signup": real e-mails, Roble sends a verification code.
     private readonly signupEndpoint = process.env.EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT ?? "signup-direct",
   ) {
@@ -25,43 +26,38 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     }
     this.projectId = projectId;
     // [CONFIG] URL base de Roble Auth: <API_URL>/auth/<projectId>
-    const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    const apiUrl = robleApiUrl().replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/auth/${this.projectId}`;
     this.prefs = LocalPreferencesAsyncStorage.getInstance();
   }
 
   async login(email: string, password: string): Promise<void> {
-    try {
-      // [LLAMADA API] POST /login: devuelve accessToken y refreshToken
-      const response = await ResilientHttpClient.request(`${this.baseUrl}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=UTF-8" },
-        body: JSON.stringify({ email, password }),
-      });
+    // [LLAMADA API] POST /login: devuelve accessToken y refreshToken
+    const response = await ResilientHttpClient.request(`${this.baseUrl}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ email, password }),
+    });
 
-      if (response.ok) {
-        const data = await response.json();
-        const token = data["accessToken"];
-        const refreshToken = data["refreshToken"];
-        if (!token || !refreshToken) {
-          throw new Error("Roble no devolvió los tokens de sesión");
-        }
-        await this.prefs.storeData("token", token);
-        await this.prefs.storeData("refreshToken", refreshToken);
-        await this.prefs.storeData<AuthUser>("sessionUser", { email });
-        //console.log("Token:", token, "\nRefresh Token:", refreshToken);
-        return Promise.resolve();
-      } else {
-        const body = await response.json().catch(() => ({}));
-        console.warn(`Login failed (${response.status})`, body);
-        // Roble answers the same for a wrong password and an unknown e-mail.
-        if (response.status === 400 || response.status === 401) throw new Error("Correo o contraseña incorrectos.");
-        if (response.status === 429) throw new Error("Demasiados intentos. Espera un momento e inténtalo nuevamente.");
-        throw new Error(friendlyStatusMessage(response.status));
+    if (response.ok) {
+      const data = await response.json();
+      const token = data["accessToken"];
+      const refreshToken = data["refreshToken"];
+      if (!token || !refreshToken) {
+        throw new Error("Roble no devolvió los tokens de sesión");
       }
-    } catch (e: any) {
-      //console.error("Login failed", e);
-      throw e;
+      await this.prefs.storeData("token", token);
+      await this.prefs.storeData("refreshToken", refreshToken);
+      await this.prefs.storeData<AuthUser>("sessionUser", { email });
+      //console.log("Token:", token, "\nRefresh Token:", refreshToken);
+      return Promise.resolve();
+    } else {
+      const body = await response.json().catch(() => ({}));
+      console.warn(`Login failed (${response.status})`, body);
+      // Roble answers the same for a wrong password and an unknown e-mail.
+      if (response.status === 400 || response.status === 401) throw new Error("Correo o contraseña incorrectos.");
+      if (response.status === 429) throw new Error("Demasiados intentos. Espera un momento e inténtalo nuevamente.");
+      throw new Error(friendlyStatusMessage(response.status));
     }
   }
 
@@ -230,38 +226,6 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
     }
   }
-  resetPassword(
-    email: string,
-    newPassword: string,
-    validationCode: string,
-  ): Promise<boolean> {
-    throw new Error("Method not implemented.");
-  }
-  async verifyToken(): Promise<boolean> {
-    try {
-      const token = await this.prefs.retrieveData<string>("token");
-      if (!token) return false;
-
-      // [LLAMADA API] GET /verify-token: comprueba si el token sigue válido
-      const response = await ResilientHttpClient.request(`${this.baseUrl}/verify-token`, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.status === 200) {
-        console.log("Token is valid");
-        return true;
-      } else {
-        const body = await response.json();
-        console.error(`Token verification error: ${body.message}`);
-        return false;
-      }
-    } catch (e: any) {
-      console.error("Verify token failed", e);
-      return false;
-    }
-  }
-
   async getCurrentUser(): Promise<AuthUser | null> {
     const token = await this.prefs.retrieveData<string>("token");
     if (!token) return null;

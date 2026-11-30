@@ -7,10 +7,11 @@ import BrandLogo from "@/src/shared/ui/BrandLogo";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { colors } from "@/src/shared/ui/tokens";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 // Sizes come from the Figma frame (428 x 926) but are not scaled: the column scrolls
 // on short phones or with large system text instead of shrinking or overlapping.
-export default function WelcomeScreen({ navigation }: { navigation: any }) {
+export default function WelcomeScreen({ navigation }: RootScreenProps<"Welcome">) {
   const [fontsLoaded] = useFonts({ Sora_600SemiBold, Sora_700Bold, Sora_800ExtraBold });
   // Until Sora loads, the system font with the same weight.
   const font = (family: string, weight: "600" | "700" | "800") => (fontsLoaded ? { fontFamily: family } : { fontWeight: weight });

@@ -10,8 +10,9 @@ import { JoinRequest, Project, RequestStatus } from "../../domain/entities/Proje
 import { TopBar, useFeed, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function ApplicantProfileScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function ApplicantProfileScreen({ navigation, route }: RootScreenProps<"ApplicantProfile">) {
   const { request, project }: { request: JoinRequest; project: Project } = route.params;
   // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
@@ -38,8 +39,8 @@ export default function ApplicantProfileScreen({ navigation, route }: { navigati
       // [FLUJO] Si se acepta, reemplaza por MemberJoined; si no, vuelve
       if (estado === "aceptada") navigation.replace("MemberJoined", { request, project });
       else navigation.goBack();
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo responder la solicitud");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo responder la solicitud");
       setSaving(false);
     }
   };

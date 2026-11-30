@@ -48,7 +48,7 @@ describe("profile completion", () => {
 
   it("lets the user skip the rest of the onboarding once the name is written", async () => {
     const auth = createAuth();
-    const { getByTestId, getByText } = renderWith(<OnboardingNameScreen navigation={navigation} />, auth);
+    const { getByTestId, getByText } = renderWith(<OnboardingNameScreen navigation={navigation as never} route={undefined as never} />, auth);
 
     expect(getByText("0%")).toBeTruthy();
     await act(async () => fireEvent.press(getByTestId("onboarding-skip")));
@@ -63,7 +63,7 @@ describe("profile completion", () => {
   });
 
   it("requires the name to continue the onboarding", async () => {
-    const { getByTestId, getByText } = renderWith(<OnboardingNameScreen navigation={navigation} />, createAuth());
+    const { getByTestId, getByText } = renderWith(<OnboardingNameScreen navigation={navigation as never} route={undefined as never} />, createAuth());
 
     await act(async () => fireEvent.press(getByTestId("onboarding-continue")));
     expect(getByText("Tu nombre es obligatorio")).toBeTruthy();
@@ -72,7 +72,7 @@ describe("profile completion", () => {
 
   it("edits every section on one screen and saves it", async () => {
     const auth = createAuth({ profile: { ...emptyProfile, nombreCompleto: "Ana" } });
-    const { getByTestId, getByText } = renderWith(<EditProfileScreen navigation={navigation} />, auth);
+    const { getByTestId, getByText } = renderWith(<EditProfileScreen navigation={navigation as never} route={undefined as never} />, auth);
 
     fireEvent.changeText(getByTestId("edit-name-input"), "  ");
     await act(async () => fireEvent.press(getByTestId("edit-profile-save")));
@@ -110,11 +110,11 @@ describe("profile completion", () => {
 
   it("goes from the name to 'Construyamos tu perfil', which can leave the rest for later", async () => {
     const auth = createAuth({ profile: { ...emptyProfile, nombreCompleto: "Ana" } });
-    const name = renderWith(<OnboardingNameScreen navigation={navigation} />, auth);
+    const name = renderWith(<OnboardingNameScreen navigation={navigation as never} route={undefined as never} />, auth);
     await act(async () => fireEvent.press(name.getByTestId("onboarding-continue")));
     expect(navigation.navigate).toHaveBeenCalledWith("OnboardingIntro");
 
-    const intro = renderWith(<OnboardingIntroScreen navigation={navigation} />, auth);
+    const intro = renderWith(<OnboardingIntroScreen navigation={navigation as never} route={undefined as never} />, auth);
     fireEvent.press(intro.getByTestId("onboarding-intro-continue"));
     expect(navigation.navigate).toHaveBeenCalledWith("OnboardingRole");
     await act(async () => fireEvent.press(intro.getByTestId("onboarding-intro-later")));
@@ -124,7 +124,7 @@ describe("profile completion", () => {
 
   it("asks for at least one contact before finishing the onboarding", async () => {
     const auth = createAuth({ profile: { ...emptyProfile, nombreCompleto: "Ana" } });
-    const { getByTestId, getByText } = renderWith(<OnboardingContactScreen navigation={navigation} />, auth);
+    const { getByTestId, getByText } = renderWith(<OnboardingContactScreen navigation={navigation as never} route={undefined as never} />, auth);
 
     await act(async () => fireEvent.press(getByTestId("onboarding-contact-continue")));
     expect(getByText("Debes agregar al menos un medio de contacto")).toBeTruthy();

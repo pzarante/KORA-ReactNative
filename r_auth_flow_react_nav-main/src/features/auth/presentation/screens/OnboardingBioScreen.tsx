@@ -6,8 +6,9 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import OnboardingLayout from "../components/OnboardingLayout";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingBioScreen({ navigation }: { navigation: any }) {
+export default function OnboardingBioScreen({ navigation }: RootScreenProps<"OnboardingBio">) {
   const [bio, setBio] = useState("");
   const { profile, updateProfile } = useAuth();
 

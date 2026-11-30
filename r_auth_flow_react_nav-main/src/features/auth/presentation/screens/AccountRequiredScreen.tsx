@@ -4,9 +4,10 @@ import { StyleSheet, View } from "react-native";
 import AccountPrompt from "../components/AccountPrompt";
 import BrandLogo from "@/src/shared/ui/BrandLogo";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 // Shown when a guest tries something that needs an account (crear o postularse a un proyecto).
-export default function AccountRequiredScreen({ navigation }: { navigation: any }) {
+export default function AccountRequiredScreen({ navigation }: RootScreenProps<"AccountRequired">) {
   return (
     <ScreenSurface scroll>
       <View style={styles.brand} testID="account-required-screen">

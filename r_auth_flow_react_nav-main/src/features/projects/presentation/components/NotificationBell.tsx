@@ -52,8 +52,8 @@ export default function NotificationBell() {
       const [notifications, projects] = await Promise.all([ds.listNotifications(), ds.listProjects()]);
       setItems(withProjects(notifications, projects));
       setError(null);
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudieron cargar las notificaciones");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudieron cargar las notificaciones");
     }
   };
 

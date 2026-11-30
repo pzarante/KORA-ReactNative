@@ -48,8 +48,8 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
     setSaving(true);
     try {
       return await projectUseCases.createProject(draft, profile.nombreCompleto);
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo crear el proyecto");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo crear el proyecto");
       return null;
     } finally {
       setSaving(false);

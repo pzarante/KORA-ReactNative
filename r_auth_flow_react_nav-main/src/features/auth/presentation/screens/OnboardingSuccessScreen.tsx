@@ -5,8 +5,9 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import OnboardingLayout from "../components/OnboardingLayout";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingSuccessScreen({ navigation }: { navigation: any }) {
+export default function OnboardingSuccessScreen({ navigation }: RootScreenProps<"OnboardingSuccess">) {
   const { completeProfile, error } = useAuth();
 
   return (

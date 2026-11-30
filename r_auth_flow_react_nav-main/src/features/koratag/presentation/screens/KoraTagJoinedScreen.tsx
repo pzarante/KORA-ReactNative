@@ -9,6 +9,7 @@ import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** The KORA TAG badge of Figma p. 45: lanyard, card with the brand and a check. */
 function TagIllustration() {
@@ -31,7 +32,7 @@ function TagIllustration() {
   );
 }
 
-export default function KoraTagJoinedScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraTagJoinedScreen({ navigation, route }: RootScreenProps<"KoraTagJoined">) {
   const { profile, project }: { profile: UserProfile; project: Project } = route.params;
   return (
     <ScreenSurface scroll>

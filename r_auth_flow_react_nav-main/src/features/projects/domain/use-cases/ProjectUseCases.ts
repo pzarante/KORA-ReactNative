@@ -34,7 +34,7 @@ export class ProjectUseCases {
     return this.repository.addComment(comment);
   }
 
-  listRequests(filter?: { proyectoId?: string; usuarioId?: string }): Promise<JoinRequest[]> {
+  listRequests(filter?: { proyectoId?: string }): Promise<JoinRequest[]> {
     return this.repository.listRequests(filter);
   }
 

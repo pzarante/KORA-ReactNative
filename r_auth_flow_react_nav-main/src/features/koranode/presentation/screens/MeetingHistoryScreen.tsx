@@ -10,6 +10,7 @@ import { colors } from "@/src/shared/ui/tokens";
 import { formatRange } from "@/src/shared/utils/dates";
 import { Meeting } from "../../domain/entities/Meeting";
 import { k, KoraNodeHeader, useKoraNode } from "../components/koraNode";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 const FILTERS = {
   todas: { label: "Todas", test: () => true },
@@ -28,7 +29,7 @@ type FilterKey = keyof typeof FILTERS;
 const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
 
 /** Every meeting of the project, shared by the whole team: the collection of their notes. */
-export default function MeetingHistoryScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function MeetingHistoryScreen({ navigation, route }: RootScreenProps<"MeetingHistory">) {
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
   // [LLAMADA API] Al enfocar, carga las reuniones del proyecto

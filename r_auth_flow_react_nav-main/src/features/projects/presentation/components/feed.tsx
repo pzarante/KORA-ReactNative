@@ -2,6 +2,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React, { useEffect, useMemo, useState } from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { useDI } from "@/src/core/di/DIProvider";
 import { useFocusLoad } from "@/src/shared/hooks/useFocusLoad";
 import { TOKENS } from "@/src/core/di/tokens";
@@ -41,8 +42,8 @@ export function useFeed() {
   }, [useCases, isLoggedIn]);
   const userId = owner?.isLoggedIn === isLoggedIn ? owner.userId : undefined;
   // [CONFIG] URL de Roble (con fallback fijo al servidor test) y projectId desde env, usados en la clave de caché
-  const apiUrl = process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co";
-  const projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID ?? "";
+  const apiUrl = robleApiUrl();
+  const projectId = robleProjectId() ?? "";
 
   // [LLAMADA API] Al enfocar sirve la caché y solo recarga si venció (60 s por defecto); reload() fuerza
   return useFocusLoad<Feed>(

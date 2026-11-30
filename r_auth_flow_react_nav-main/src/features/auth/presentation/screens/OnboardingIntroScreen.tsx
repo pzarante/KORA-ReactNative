@@ -7,9 +7,10 @@ import { ui } from "@/src/shared/ui/styles";
 import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import OnboardingLayout from "../components/OnboardingLayout";
 import { useAuth } from "../context/authContext";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Figma "construyamostuperfil": shown after the name; the rest of the profile can wait for "Editar perfil". */
-export default function OnboardingIntroScreen({ navigation }: { navigation: any }) {
+export default function OnboardingIntroScreen({ navigation }: RootScreenProps<"OnboardingIntro">) {
   const { completeProfile, error } = useAuth();
   const [saving, setSaving] = useState(false);
 

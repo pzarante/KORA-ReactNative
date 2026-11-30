@@ -2,6 +2,7 @@ import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferen
 import { skippedReason } from "@/src/core/roble/RobleDatabase";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
 import { friendlyStatusMessage, NOT_SAVED_MESSAGE } from "@/src/core/roble/friendlyError";
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { AsyncStorageCache } from "@/src/shared/storage/AsyncStorageCache";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { canJoinProjects, detailsForRole, UserProfile } from "../../domain/entities/UserProfile";
@@ -17,14 +18,14 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
   private readonly prefs = LocalPreferencesAsyncStorage.getInstance();
 
   constructor(
-    projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
+    projectId = robleProjectId(),
     // Optional so tests can build it alone; the app passes it so an expired token gets refreshed.
     // [INYECCION] Recibe el datasource de auth para refrescar el token en 401
     private readonly authService?: AuthRemoteDataSource,
   ) {
     if (!projectId) throw new Error("Missing EXPO_PUBLIC_ROBLE_PROJECT_ID env var");
     // [CONFIG] URL base de Roble Database: <API_URL>/database/<projectId>
-    const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    const apiUrl = robleApiUrl().replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/database/${projectId}`;
     this.cacheScope = encodeURIComponent(this.baseUrl);
   }

@@ -38,7 +38,7 @@ export type AuthContextType = {
   /** Verifies the e-mailed code and logs in the account just created; resolves the error message or null. */
   validate: (email: string, validationCode: string) => Promise<string | null>;
   resendCode: (email: string) => Promise<string | null>;
-  getLoggedUser: () => Promise<any | null>;
+  getLoggedUser: () => Promise<AuthUser | null>;
   profile: ProfileDraft;
   updateProfile: (patch: Partial<ProfileDraft>) => void;
   /** Saves the profile (plus `patch`) to Roble; used when finishing, skipping or editing it. */
@@ -129,8 +129,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setProfile(completed);
       await prefs.storeData("profile_draft", completed);
       return true;
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo guardar el perfil");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo guardar el perfil");
       return false;
     }
   };
@@ -145,8 +145,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setNeedsOnboarding(false);
       // [FLUJO] Marca sesión activa: RootNavigator cambia al stack autenticado
       setIsLoggedIn(true);
-    } catch (err: any) {
-      setError(err?.message ?? "Login failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Login failed");
     } finally {
       setLoading(false);
     }
@@ -166,8 +166,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // [FLUJO] Cuenta nueva: entra logueado directo al onboarding
       setNeedsOnboarding(true);
       setIsLoggedIn(true);
-    } catch (err: any) {
-      setError(err?.message ?? "Signup failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Signup failed");
     } finally {
       setLoading(false);
     }
@@ -184,8 +184,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // [FLUJO] Sin sesión: RootNavigator vuelve a las pantallas públicas
       setIsLoggedIn(false);
       setNeedsOnboarding(false);
-    } catch (err: any) {
-      setError(err?.message ?? "Logout failed");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "Logout failed");
     } finally {
       setLoading(false);
     }
@@ -198,8 +198,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // [LLAMADA API] Solicita el correo de recuperación de contraseña
       await authUseCases.forgotPassword(email);
       return true;
-    } catch (err: any) {
-      setError(err?.message ?? "No pudimos enviar el enlace. Intenta de nuevo más tarde.");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No pudimos enviar el enlace. Intenta de nuevo más tarde.");
       return false;
     } finally {
       setLoading(false);
@@ -223,8 +223,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         setNeedsOnboarding(true);
         setIsLoggedIn(true);
       }
-    } catch (err: any) {
-      return err?.message ?? "No pudimos verificar el código";
+    } catch (err: unknown) {
+      return err instanceof Error ? err.message : "No pudimos verificar el código";
     } finally {
       setLoading(false);
     }
@@ -236,8 +236,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       // [LLAMADA API] Reenvía el código de verificación
       await authUseCases.resendCode(email);
       return null;
-    } catch (err: any) {
-      return err?.message ?? "No pudimos reenviar el código";
+    } catch (err: unknown) {
+      return err instanceof Error ? err.message : "No pudimos reenviar el código";
     }
   };
 

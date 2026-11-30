@@ -39,7 +39,7 @@ describe("Email verification", () => {
 
   it("sends the user to VerifyEmail when Roble asks for a code", async () => {
     const auth = createMockAuthContext({ signup: jest.fn().mockResolvedValue(true) });
-    const { getByTestId } = renderWith(<SignupScreen navigation={navigation} />, auth);
+    const { getByTestId } = renderWith(<SignupScreen navigation={navigation as never} route={undefined as never} />, auth);
 
     fireEvent.changeText(getByTestId("signup-email-input"), " ana@uninorte.edu.co ");
     fireEvent.changeText(getByTestId("signup-password-input"), "secret1");
@@ -52,7 +52,7 @@ describe("Email verification", () => {
   it("verifies the typed code and shows Roble's error when it is wrong", async () => {
     const validate = jest.fn().mockResolvedValue("Código inválido");
     const { getByTestId, getByText } = renderWith(
-      <VerifyEmailScreen navigation={navigation} route={{ params: { email: "ana@uninorte.edu.co" } }} />,
+      <VerifyEmailScreen navigation={navigation as never} route={{ params: { email: "ana@uninorte.edu.co" } } as never} />,
       createMockAuthContext({ validate }),
     );
 
@@ -69,7 +69,7 @@ describe("Email verification", () => {
   it("resends the code to the same e-mail", async () => {
     const auth = createMockAuthContext();
     const { getByTestId } = renderWith(
-      <VerifyEmailScreen navigation={navigation} route={{ params: { email: "ana@uninorte.edu.co" } }} />,
+      <VerifyEmailScreen navigation={navigation as never} route={{ params: { email: "ana@uninorte.edu.co" } } as never} />,
       auth,
     );
 

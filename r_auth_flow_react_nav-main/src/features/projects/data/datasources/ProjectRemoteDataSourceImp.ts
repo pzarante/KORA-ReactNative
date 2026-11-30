@@ -1,10 +1,11 @@
 import { RobleDatabase } from "@/src/core/roble/RobleDatabase";
+import { list } from "@/src/core/roble/rows";
+import { robleProjectId } from "@/src/core/roble/robleConfig";
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
 import { AppNotification, NewNotification } from "../../domain/entities/Notification";
 import { JoinRequest, NewProject, Project, ProjectChanges, ProjectComment, RequestStatus } from "../../domain/entities/Project";
 import { ProjectDataSource } from "./ProjectDataSource";
 
-const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 // App field -> Roble column of the "proyecto" table.
 const PROJECT_COLUMNS: Record<keyof ProjectChanges, string> = {
   icono: "icono",
@@ -29,7 +30,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
 
   // [INYECCION] Recibe AuthRemoteDataSource desde el contenedor DI
   // [CONFIG] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID; el token se lee de AsyncStorage y authService solo lo renueva si responde 401
-  constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
+  constructor(authService: AuthRemoteDataSource, projectId = robleProjectId()) {
     this.db = new RobleDatabase(authService, projectId);
   }
 
@@ -173,11 +174,10 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     return { ...comment, id: inserted?._id ?? createdAt, autorId, createdAt };
   }
 
-  async listRequests(filter: { proyectoId?: string; usuarioId?: string } = {}): Promise<JoinRequest[]> {
+  async listRequests(filter: { proyectoId?: string } = {}): Promise<JoinRequest[]> {
     const query: Record<string, string> = {};
     if (filter.proyectoId) query.proyecto_id = filter.proyectoId;
-    if (filter.usuarioId) query.usuario_id = filter.usuarioId;
-    // [LLAMADA API] read de "solicitud" por proyecto y/o usuario
+    // [LLAMADA API] read de "solicitud" por proyecto
     const rows = await this.db.read("solicitud", query);
     return newestFirst(
       rows.map((row) => ({

@@ -7,9 +7,10 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 // Only reached with EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT=signup (real e-mails): Roble mails a code after signup.
-export default function VerifyEmailScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function VerifyEmailScreen({ navigation, route }: RootScreenProps<"VerifyEmail">) {
   const { validate, resendCode, loading } = useAuth();
   const email: string = route.params?.email ?? "";
   const [code, setCode] = useState("");

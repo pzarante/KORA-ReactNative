@@ -11,9 +11,10 @@ import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Figma p. 44: pick which of your projects the scanned person joins. */
-export default function KoraTagSelectProjectScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraTagSelectProjectScreen({ navigation, route }: RootScreenProps<"KoraTagSelectProject">) {
   const person: UserProfile = route.params.profile;
   const { profile: me } = useAuth();
   const useCases = useProjectUseCases();
@@ -42,8 +43,8 @@ export default function KoraTagSelectProjectScreen({ navigation, route }: { navi
       void useCases.notify({ para: [person.userId], tipo: "kora_tag", proyectoId: selected.id, actorNombre: me.nombreCompleto || selected.creadorNombre });
       // [FLUJO] Reemplaza por la pantalla de confirmación de KORA TAG
       navigation.replace("KoraTagJoined", { profile: person, project: selected });
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo agregar a la persona");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo agregar a la persona");
       setSaving(false);
     }
   };

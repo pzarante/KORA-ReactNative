@@ -11,7 +11,7 @@ export interface ProjectDataSource {
   /** All comments when no project is given (used for the counters). */
   listComments(proyectoId?: string): Promise<ProjectComment[]>;
   addComment(comment: { proyectoId: string; texto: string; respuestaA: string | null; autorNombre: string }): Promise<ProjectComment>;
-  listRequests(filter?: { proyectoId?: string; usuarioId?: string }): Promise<JoinRequest[]>;
+  listRequests(filter?: { proyectoId?: string }): Promise<JoinRequest[]>;
   sendRequest(request: { proyectoId: string; rol: string; mensaje: string; usuarioNombre: string }): Promise<void>;
   setRequestStatus(id: string, estado: RequestStatus): Promise<void>;
   /** The current user's notifications, newest first; empty for guests. */

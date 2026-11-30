@@ -21,14 +21,6 @@ export class MockAuthRemoteDataSource implements AuthRemoteDataSource {
 
   async forgotPassword(): Promise<void> {}
 
-  async resetPassword(): Promise<boolean> {
-    return true;
-  }
-
-  async verifyToken(): Promise<boolean> {
-    return false;
-  }
-
   async getCurrentUser(): Promise<AuthUser | null> {
     return null;
   }

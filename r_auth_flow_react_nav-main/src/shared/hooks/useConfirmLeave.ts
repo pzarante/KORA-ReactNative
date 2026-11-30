@@ -1,3 +1,4 @@
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -5,7 +6,7 @@ import { useEffect, useRef, useState } from "react";
  * Render a ConfirmModal with `visible={exitPending}` wired to `confirmExit` / `cancelExit`,
  * and call `allowLeave()` before navigating away on purpose (e.g. after saving).
  */
-export function useConfirmLeave(navigation: any, active: boolean) {
+export function useConfirmLeave(navigation: NavigationProp<ParamListBase>, active: boolean) {
   const [pending, setPending] = useState<any>(null);
   const leaving = useRef(false);
 

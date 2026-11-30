@@ -1,6 +1,7 @@
 import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferencesAsyncStorage";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { friendlyStatusMessage, NOT_SAVED_MESSAGE } from "@/src/core/roble/friendlyError";
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
 
@@ -8,8 +9,9 @@ import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthR
  * Roble answers 201 to /insert even when it drops rows (unknown table or columns): they come back
  * in `skipped` with a reason. Returns that reason, or null when every row was saved.
  */
-export function skippedReason(body: any): string | null {
-  const skipped = Array.isArray(body?.skipped) ? body.skipped : [];
+export function skippedReason(body: unknown): string | null {
+  const raw = (body as { skipped?: unknown } | null | undefined)?.skipped;
+  const skipped: { reason?: unknown }[] = Array.isArray(raw) ? raw : [];
   return skipped.length > 0 ? String(skipped[0]?.reason ?? "Roble no guardó la información") : null;
 }
 
@@ -26,10 +28,10 @@ export class RobleDatabase {
 
   constructor(
     private authService: AuthRemoteDataSource,
-    projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
+    projectId = robleProjectId(),
   ) {
     if (!projectId) throw new Error("Missing EXPO_PUBLIC_ROBLE_PROJECT_ID env var");
-    const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    const apiUrl = robleApiUrl().replace(/\/$/, "");
     // [CONEXION] URLs base: /database/<proyecto> para datos y /auth/<proyecto> para sesiones
     this.baseUrl = `${apiUrl}/database/${projectId}`;
     this.authUrl = `${apiUrl}/auth/${projectId}`;

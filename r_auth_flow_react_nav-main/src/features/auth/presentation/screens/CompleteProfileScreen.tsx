@@ -3,8 +3,9 @@ import { View } from "react-native";
 
 import AccountPrompt from "../components/AccountPrompt";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function CompleteProfileScreen({ navigation }: { navigation: any }) {
+export default function CompleteProfileScreen({ navigation }: RootScreenProps<"CompleteProfile">) {
   return (
     <ScreenSurface scroll>
       <View style={{ flex: 1 }} testID="complete-profile-screen">

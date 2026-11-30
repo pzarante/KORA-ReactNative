@@ -1,4 +1,6 @@
 import { RobleDatabase } from "@/src/core/roble/RobleDatabase";
+import { list } from "@/src/core/roble/rows";
+import { robleProjectId } from "@/src/core/roble/robleConfig";
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
 import { Meeting, MeetingChanges, NewMeeting, NextStep, NodeLink, SummaryContext } from "../../domain/entities/Meeting";
 import { KoraNodeDataSource } from "./KoraNodeDataSource";
@@ -13,7 +15,6 @@ const MEETING_COLUMNS: Record<keyof MeetingChanges, string> = {
   editadoPorNombre: "editado_por_nombre",
 };
 
-const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 const steps = (value: unknown): NextStep[] =>
   Array.isArray(value) ? value.map((step) => ({ texto: String(step?.texto ?? ""), hecho: !!step?.hecho })) : [];
 
@@ -37,7 +38,7 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
 
   // [CONFIG] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID
   // [CONEXION] Sin token de usuario RobleDatabase usa sesión anónima de invitado; el refresh por 401 solo aplica con usuario
-  constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
+  constructor(authService: AuthRemoteDataSource, projectId = robleProjectId()) {
     this.db = new RobleDatabase(authService, projectId);
   }
 
