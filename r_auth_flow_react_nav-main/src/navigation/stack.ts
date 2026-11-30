@@ -1,10 +1,12 @@
 import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
 
+import type { RootStackParamList } from "./types";
+
 /**
- * One stack factory shared by every navigator. Sharing the instance lets route
+ * One stack factory shared by every stack navigator. Sharing the instance lets route
  * groups (see sharedScreens.tsx) be rendered inside more than one navigator.
  */
-export const Stack = createStackNavigator();
+export const Stack = createStackNavigator<RootStackParamList>();
 
 // "float" stops the web build from growing each screen past the window and scrolling the whole page,
 // which pushed bottom bars (e.g. ProjectDetail's tab bar) out of view. Headers are hidden, so phones look the same.

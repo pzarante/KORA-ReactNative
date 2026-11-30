@@ -8,11 +8,13 @@ import { Project, ProjectComment } from "../../domain/entities/Project";
 import { Initial, Message, ProjectSummary, timeAgo, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function CommentsScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function CommentsScreen({ navigation, route }: RootScreenProps<"Comments">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   const { isLoggedIn, profile } = useAuth();
+  // [LLAMADA API] Al enfocar, carga los comentarios del proyecto
   const { data: comments, error, reload } = useFocusLoad(() => useCases.listComments(project.id), [useCases, project.id]);
   const [text, setText] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -28,6 +30,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
     setSending(true);
     setSendError(null);
     try {
+      // [LLAMADA API] Publica el comentario y notifica al autor respondido y al creador
       await useCases.addComment({ proyectoId: project.id, texto: text.trim(), respuestaA: replyTo?.id ?? null, autorNombre: author });
       // A reply to the creator's own comment only sends them the "respondió" notification.
       const repliedTo = replyTo?.autorId ?? null;
@@ -36,8 +39,8 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
       setText("");
       setReplyTo(null);
       reload();
-    } catch (err: any) {
-      setSendError(err?.message ?? "No se pudo publicar el comentario");
+    } catch (err: unknown) {
+      setSendError(err instanceof Error ? err.message : "No se pudo publicar el comentario");
     } finally {
       setSending(false);
     }
@@ -51,7 +54,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
       <Initial name={comment.autorNombre} size={reply ? 40 : 46} />
       <View style={styles.flex}>
         <View style={styles.commentHeader}>
-          <Text numberOfLines={1} style={styles.author}>{comment.autorNombre}</Text>
+          <Text numberOfLines={2} style={styles.author}>{comment.autorNombre}</Text>
           {comment.autorId && comment.autorId === project.creadorId ? (
             <View style={[ui.chip, styles.creator]}>
               <MaterialCommunityIcons name="crown-outline" size={14} color={colors.primary} />

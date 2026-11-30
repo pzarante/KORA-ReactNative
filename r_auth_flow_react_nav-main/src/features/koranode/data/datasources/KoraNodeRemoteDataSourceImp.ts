@@ -1,4 +1,6 @@
 import { RobleDatabase } from "@/src/core/roble/RobleDatabase";
+import { list } from "@/src/core/roble/rows";
+import { robleProjectId } from "@/src/core/roble/robleConfig";
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
 import { Meeting, MeetingChanges, NewMeeting, NextStep, NodeLink, SummaryContext } from "../../domain/entities/Meeting";
 import { KoraNodeDataSource } from "./KoraNodeDataSource";
@@ -13,7 +15,6 @@ const MEETING_COLUMNS: Record<keyof MeetingChanges, string> = {
   editadoPorNombre: "editado_por_nombre",
 };
 
-const list = (value: unknown): string[] => (Array.isArray(value) ? value.map(String) : []);
 const steps = (value: unknown): NextStep[] =>
   Array.isArray(value) ? value.map((step) => ({ texto: String(step?.texto ?? ""), hecho: !!step?.hecho })) : [];
 
@@ -35,11 +36,14 @@ const toMeeting = (row: any): Meeting => ({
 export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
   private readonly db: RobleDatabase;
 
-  constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
+  // [CONFIG] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID
+  // [CONEXION] Sin token de usuario RobleDatabase usa sesión anónima de invitado; el refresh por 401 solo aplica con usuario
+  constructor(authService: AuthRemoteDataSource, projectId = robleProjectId()) {
     this.db = new RobleDatabase(authService, projectId);
   }
 
   async getLink(proyectoId: string): Promise<NodeLink | null> {
+    // [LLAMADA API] read de "kora_node" por proyecto
     const [row] = await this.db.read("kora_node", { proyecto_id: proyectoId });
     return row
       ? { proyectoId: row.proyecto_id, codigo: row.codigo, sincronizadoPorNombre: row.sincronizado_por_nombre ?? "", createdAt: row.created_at ?? "" }
@@ -49,6 +53,7 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
   async saveLink({ proyectoId, codigo, sincronizadoPorNombre }: Pick<NodeLink, "proyectoId" | "codigo" | "sincronizadoPorNombre">) {
     const createdAt = new Date().toISOString();
     try {
+      // [LLAMADA API] insert en "kora_node" (vínculo proyecto-dispositivo)
       await this.db.insert(
         "kora_node",
         { proyecto_id: proyectoId, codigo, sincronizado_por: await this.db.currentUserId(), sincronizado_por_nombre: sincronizadoPorNombre, created_at: createdAt },
@@ -64,6 +69,7 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
   }
 
   async listMeetings(proyectoId: string): Promise<Meeting[]> {
+    // [LLAMADA API] read de "reunion" por proyecto
     const rows = await this.db.read("reunion", { proyecto_id: proyectoId });
     return rows.map(toMeeting).sort((a, b) => b.inicio.localeCompare(a.inicio));
   }
@@ -71,6 +77,7 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
   async createMeeting(meeting: NewMeeting): Promise<Meeting> {
     const creadorId = (await this.db.currentUserId()) ?? "";
     const createdAt = new Date().toISOString();
+    // [LLAMADA API] insert en "reunion"
     const inserted = await this.db.insert(
       "reunion",
       {
@@ -95,13 +102,16 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
     const updates = Object.fromEntries(
       Object.entries(changes).map(([field, value]) => [MEETING_COLUMNS[field as keyof MeetingChanges], value]),
     );
+    // [LLAMADA API] update de columnas en "reunion"
     await this.db.update("reunion", id, { ...updates, updated_at: new Date().toISOString() }, "No se pudo guardar la reunión");
   }
 
+  // [SIMULADO] Dispositivo simulado: no hay API real, solo espera un tiempo fijo
   waitForDevice(): Promise<void> {
     return wait(SIMULATED_DELAY_MS.sync);
   }
 
+  // [SIMULADO] Resumen IA simulado localmente, no llama a ningún servidor
   async generateSummary(context: SummaryContext) {
     await wait(SIMULATED_DELAY_MS.summary);
     return simulatedSummary(context);

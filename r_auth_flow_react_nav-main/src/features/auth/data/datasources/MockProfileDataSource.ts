@@ -1,6 +1,7 @@
 import { UserProfile } from "../../domain/entities/UserProfile";
 import { ProfileDataSource } from "./ProfileDataSource";
 
+// [MOCK] Sin Roble: solo listProfiles devuelve datos fijos; getProfile devuelve null y saveProfile no guarda
 export class MockProfileDataSource implements ProfileDataSource {
   async saveProfile(_profile: Omit<UserProfile, "userId">): Promise<void> {}
 

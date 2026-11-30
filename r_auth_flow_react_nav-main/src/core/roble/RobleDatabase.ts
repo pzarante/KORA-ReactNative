@@ -1,22 +1,25 @@
 import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferencesAsyncStorage";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { friendlyStatusMessage, NOT_SAVED_MESSAGE } from "@/src/core/roble/friendlyError";
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
+
+/**
+ * Roble answers 201 to /insert even when it drops rows (unknown table or columns): they come back
+ * in `skipped` with a reason. Returns that reason, or null when every row was saved.
+ */
+export function skippedReason(body: unknown): string | null {
+  const raw = (body as { skipped?: unknown } | null | undefined)?.skipped;
+  const skipped: { reason?: unknown }[] = Array.isArray(raw) ? raw : [];
+  return skipped.length > 0 ? String(skipped[0]?.reason ?? "Roble no guardó la información") : null;
+}
 
 /**
  * Generic client for the Roble database API (read / insert / update), shared by every
  * feature's remote data source. Handles the session token, its refresh and guest sessions.
  */
-/**
- * Roble answers 201 to /insert even when it drops rows (unknown table or columns): they come back
- * in `skipped` with a reason. Returns that reason, or null when every row was saved.
- */
-export function skippedReason(body: any): string | null {
-  const skipped = Array.isArray(body?.skipped) ? body.skipped : [];
-  return skipped.length > 0 ? String(skipped[0]?.reason ?? "Roble no guardó la información") : null;
-}
-
+// [CONEXION] Cliente de la base de datos Roble usado por ProjectRemoteDataSource y KoraNodeRemoteDataSource (Auth y Profile usan ResilientHttpClient directo).
 export class RobleDatabase {
   private readonly baseUrl: string;
   private readonly authUrl: string;
@@ -25,10 +28,11 @@ export class RobleDatabase {
 
   constructor(
     private authService: AuthRemoteDataSource,
-    projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
+    projectId = robleProjectId(),
   ) {
     if (!projectId) throw new Error("Missing EXPO_PUBLIC_ROBLE_PROJECT_ID env var");
-    const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    const apiUrl = robleApiUrl().replace(/\/$/, "");
+    // [CONEXION] URLs base: /database/<proyecto> para datos y /auth/<proyecto> para sesiones
     this.baseUrl = `${apiUrl}/database/${projectId}`;
     this.authUrl = `${apiUrl}/auth/${projectId}`;
   }
@@ -38,6 +42,7 @@ export class RobleDatabase {
     return token ? userIdFromToken(token) : null;
   }
 
+  // [LLAMADA API] PUT /update
   async update(table: string, id: string, updates: object, errorPrefix: string) {
     const response = await this.authorized(`${this.baseUrl}/update`, {
       method: "PUT",
@@ -46,6 +51,7 @@ export class RobleDatabase {
     await this.ensureOk(response, errorPrefix);
   }
 
+  // [LLAMADA API] GET /read?tableName=...&filtros
   async read(table: string, filter: Record<string, string>): Promise<any[]> {
     const params = new URLSearchParams({ tableName: table, ...filter });
     const response = await this.authorized(`${this.baseUrl}/read?${params}`, { method: "GET" });
@@ -56,6 +62,7 @@ export class RobleDatabase {
     return Array.isArray(rows) ? rows : [];
   }
 
+  // [LLAMADA API] POST /insert
   async insert(table: string, record: object | object[], errorPrefix: string): Promise<any> {
     const response = await this.authorized(`${this.baseUrl}/insert`, {
       method: "POST",
@@ -71,6 +78,7 @@ export class RobleDatabase {
     return body?.inserted?.[0];
   }
 
+  // [CONEXION] Agrega el token a cada petición. Ante 401: con usuario refresca una vez (authService.refreshToken()) y reintenta; con invitado renueva la sesión anónima (guestAccessToken(true)).
   private async authorized(url: string, init: RequestInit): Promise<Response> {
     const send = (accessToken: string) =>
       ResilientHttpClient.request(url, {
@@ -106,6 +114,7 @@ export class RobleDatabase {
     return this.guestSession;
   }
 
+  // [CONEXION] Ciclo de vida de la sesión invitado: reutiliza la guardada, renueva con refresh-token o abre una anónima nueva.
   // Roble allows only 3 guest sign-ins per hour per IP, so the session is stored and refreshed, not recreated.
   // Kept apart from "token" so the app still treats the person as a guest.
   private async loadGuestToken(renew: boolean): Promise<string> {
@@ -120,6 +129,7 @@ export class RobleDatabase {
     return session.accessToken;
   }
 
+  // [LLAMADA API] POST /auth/<proyecto>/<path> (signin-anonymous, refresh-token)
   private async postAuth(path: string, body: object): Promise<{ accessToken: string; refreshToken?: string }> {
     const response = await ResilientHttpClient.request(`${this.authUrl}/${path}`, {
       method: "POST",

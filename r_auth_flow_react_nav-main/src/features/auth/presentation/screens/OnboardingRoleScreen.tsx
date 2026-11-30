@@ -7,8 +7,9 @@ import OnboardingLayout from "../components/OnboardingLayout";
 import OptionPill from "../components/OptionPill";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingRoleScreen({ navigation }: { navigation: any }) {
+export default function OnboardingRoleScreen({ navigation }: RootScreenProps<"OnboardingRole">) {
   const [selectedRole, setSelectedRole] = useState<string | null>(null);
   const { profile, updateProfile } = useAuth();
 
@@ -30,6 +31,7 @@ export default function OnboardingRoleScreen({ navigation }: { navigation: any }
         onPress={() => {
           if (!selectedRole) return;
           updateProfile({ rol: selectedRole });
+          // [FLUJO] Siguiente paso: OnboardingRoleDetails
           navigation.navigate("OnboardingRoleDetails");
         }}
       />

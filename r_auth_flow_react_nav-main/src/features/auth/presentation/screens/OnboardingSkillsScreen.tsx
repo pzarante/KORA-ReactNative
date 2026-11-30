@@ -7,8 +7,9 @@ import OnboardingLayout from "../components/OnboardingLayout";
 import OptionPill from "../components/OptionPill";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingSkillsScreen({ navigation }: { navigation: any }) {
+export default function OnboardingSkillsScreen({ navigation }: RootScreenProps<"OnboardingSkills">) {
   const [selectedSkills, setSelectedSkills] = useState<string[]>([]);
   const { profile, updateProfile } = useAuth();
 
@@ -43,6 +44,7 @@ export default function OnboardingSkillsScreen({ navigation }: { navigation: any
           label="Continuar"
           onPress={() => {
             updateProfile({ habilidades: selectedSkills });
+            // [FLUJO] Siguiente paso: OnboardingBio
             navigation.navigate("OnboardingBio");
           }}
         />

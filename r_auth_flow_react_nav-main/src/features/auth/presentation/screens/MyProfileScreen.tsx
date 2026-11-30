@@ -11,8 +11,9 @@ import ProfileProgress from "../components/ProfileProgress";
 import ProfileView from "../components/ProfileView";
 import { useAuth } from "../context/authContext";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { TabScreenProps } from "@/src/navigation/types";
 
-export default function MyProfileScreen({ navigation }: { navigation: any }) {
+export default function MyProfileScreen({ navigation }: TabScreenProps<"Profile">) {
   const { profile, logout } = useAuth();
   const { data: feed } = useFeed();
   const completion = profileCompletion(profile);

@@ -9,11 +9,5 @@ export interface AuthRemoteDataSource {
   validate(email: string, validationCode: string): Promise<void>;
   refreshToken(): Promise<boolean>;
   forgotPassword(email: string): Promise<void>;
-  resetPassword(
-    email: string,
-    newPassword: string,
-    validationCode: string,
-  ): Promise<boolean>;
-  verifyToken(): Promise<boolean>;
   getCurrentUser(): Promise<AuthUser | null>;
 }

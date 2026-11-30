@@ -4,6 +4,7 @@ import { MeetingDraft, SummaryContext } from "../../domain/entities/Meeting";
 // shortcut: the KORA NODE device and its AI are simulated; replace waitForDevice/generateSummary
 // in the data sources with calls to the device API when it exists.
 
+// [SIMULADO] Retardos falsos que imitan la respuesta del dispositivo KORA NODE
 /** How long the fake device takes to answer. Tests mock this module to 0. */
 export const SIMULATED_DELAY_MS = { sync: 4000, summary: 2500 };
 
@@ -28,6 +29,7 @@ const AGREEMENTS = [
 
 const TASKS = ["Actualizar el cronograma", "Desarrollar propuestas visuales", "Preparar la presentación de avances", "Recopilar retroalimentación"];
 
+// [SIMULADO] Genera el resumen IA de forma local y determinista
 /** A believable summary built from the project and its real members. */
 export function simulatedSummary({ proyectoNombre, etapa, integrantes, fin }: SummaryContext): MeetingDraft {
   const end = new Date(fin);

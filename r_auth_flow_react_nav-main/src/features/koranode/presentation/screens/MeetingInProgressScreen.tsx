@@ -11,12 +11,13 @@ import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
 import { InfoCard, k, KoraNodeHeader, StatusPill, useKoraNode } from "../components/koraNode";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 const clock = (seconds: number) =>
   `${String(Math.floor(seconds / 60)).padStart(2, "0")}:${String(seconds % 60).padStart(2, "0")}`;
 
 /** The device is "listening": a timer that can pause, then "Finalizar" turns the meeting into shared notes. */
-export default function MeetingInProgressScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function MeetingInProgressScreen({ navigation, route }: RootScreenProps<"MeetingInProgress">) {
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
   const projects = useProjectUseCases();
@@ -42,8 +43,11 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
     setFinishing(true);
     setError(null);
     try {
+      // [LLAMADA API] Lee solicitudes (listRequests) y se queda con las "aceptada" para el resumen y las notificaciones
       const accepted = (await projects.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");
       const autor = profile.nombreCompleto || "Un integrante";
+      // [SIMULADO] Resumen IA generado en local
+      // [LLAMADA API] Guarda la reunión (insert en "reunion")
       const meeting = await koraNode.finishMeeting({
         proyectoId: project.id,
         proyectoNombre: project.nombre,
@@ -53,6 +57,7 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
         fin: new Date().toISOString(),
         creadorNombre: autor,
       });
+      // [RIESGO] notify es void, sin await: no se espera y sus errores se ignoran
       void projects.notify({
         para: [project.creadorId, ...accepted.map((r) => r.usuarioId)],
         tipo: "reunion",
@@ -64,9 +69,9 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
       if (!mounted.current) return;
       allowLeave();
       navigation.replace("MeetingNote", { project, meeting, justFinished: true });
-    } catch (err: any) {
+    } catch (err: unknown) {
       if (!mounted.current) return;
-      setError(err?.message ?? "No se pudo guardar el resumen de la reunión");
+      setError(err instanceof Error ? err.message : "No se pudo guardar el resumen de la reunión");
       setFinishing(false);
     }
   };

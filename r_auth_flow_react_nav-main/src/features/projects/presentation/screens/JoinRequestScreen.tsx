@@ -8,12 +8,14 @@ import { ProjectSummary, TopBar, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function JoinRequestScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function JoinRequestScreen({ navigation, route }: RootScreenProps<"JoinRequest">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   const { profile } = useAuth();
   const [mensaje, setMensaje] = useState("");
+  // [FLUJO] Sin roles definidos en el proyecto, el rol por defecto es "Colaborador"
   const [rol, setRol] = useState(project.roles.length === 0 ? "Colaborador" : "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -24,11 +26,13 @@ export default function JoinRequestScreen({ navigation, route }: { navigation: a
     setSending(true);
     setError(null);
     try {
+      // [LLAMADA API] Envía la solicitud y notifica al creador
       await useCases.sendRequest({ proyectoId: project.id, rol, mensaje: mensaje.trim(), usuarioNombre: profile.nombreCompleto });
       void useCases.notify({ para: [project.creadorId], tipo: "solicitud", proyectoId: project.id, actorNombre: profile.nombreCompleto, detalle: rol });
+      // [FLUJO] Reemplaza por la pantalla de confirmación
       navigation.replace("RequestSent");
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo enviar la solicitud");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo enviar la solicitud");
       setSending(false);
     }
   };

@@ -58,6 +58,19 @@ This is a starter project for building React Native apps with [Expo](https://exp
 - User authentication (login, logout, register) with Roble
 - Product management (create, update, delete) with Roble
 
+## Convención de comentarios
+
+Los comentarios del código llevan una etiqueta según lo que documentan:
+- `[FLUJO]`: navegación, cambios de sesión/stack y reglas de negocio visibles al usuario.
+- `[LLAMADA API]`: lecturas/escrituras que terminan en Roble, directas o vía caso de uso.
+- `[INYECCION]`: dónde se construye o recibe una dependencia (DIProvider es la composition root).
+- `[CONEXION]`: infraestructura HTTP, tokens (refresh, sesión invitado) y reintentos.
+- `[ALMACENAMIENTO]`: AsyncStorage, LocalPreferences y AsyncStorageCache (caché/TTL).
+- `[CONFIG]`: variables de entorno, URLs y selección mock vs real.
+- `[MOCK]`: implementaciones mock (sin Roble).
+- `[SIMULADO]`: KORA NODE, resumen IA y escáner simulados, retardos fijos.
+- `[RIESGO]`: comportamiento no obvio: errores tragados, permisos solo en la UI, fire-and-forget, estados a medias.
+
 ## Datos demo (presentación)
 
 `scripts/seed-demo-projects.mjs` crea 6 proyectos demo en la tabla `proyecto` de Roble y lista los proyectos de prueba ("prueba", "hola", ...). Por defecto es un dry run: no escribe nada.

@@ -32,6 +32,7 @@ const CreateProjectContext = createContext<CreateProjectContextType | undefined>
 
 export function CreateProjectProvider({ children }: { children: React.ReactNode }) {
   const di = useDI();
+  // [INYECCION] Obtiene ProjectUseCases del contenedor DI
   const projectUseCases = useMemo(() => di.resolve<ProjectUseCases>(TOKENS.ProjectUseCases), [di]);
   const { profile } = useAuth();
   const [draft, setDraft] = useState<NewProject>(emptyDraft);
@@ -40,19 +41,22 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
 
   const update = (patch: Partial<NewProject>) => setDraft((current) => ({ ...current, ...patch }));
 
+  // [RIESGO] Si falla devuelve null y deja el error en estado; tras crear no limpia el borrador
+  // [LLAMADA API] Crea el proyecto en Roble con el borrador compartido entre pasos del asistente
   const create = async () => {
     setError(null);
     setSaving(true);
     try {
       return await projectUseCases.createProject(draft, profile.nombreCompleto);
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo crear el proyecto");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo crear el proyecto");
       return null;
     } finally {
       setSaving(false);
     }
   };
 
+  // [FLUJO] Estado del borrador compartido por todas las pantallas de creación
   return (
     <CreateProjectContext.Provider value={{ draft, update, create, saving, error }}>
       {children}

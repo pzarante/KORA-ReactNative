@@ -5,6 +5,7 @@ import { AuthRemoteDataSource } from "../datasources/AuthRemoteDataSource";
 export class AuthRepositoryImpl implements AuthRepository {
   private dataSource: AuthRemoteDataSource;
 
+  // [INYECCION] Recibe el datasource (real o mock) lo construye DIProvider
   constructor(dataSource: AuthRemoteDataSource) {
     this.dataSource = dataSource;
   }

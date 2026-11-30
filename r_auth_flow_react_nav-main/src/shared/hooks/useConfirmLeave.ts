@@ -1,3 +1,4 @@
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
 import { useEffect, useRef, useState } from "react";
 
 /**
@@ -5,12 +6,13 @@ import { useEffect, useRef, useState } from "react";
  * Render a ConfirmModal with `visible={exitPending}` wired to `confirmExit` / `cancelExit`,
  * and call `allowLeave()` before navigating away on purpose (e.g. after saving).
  */
-export function useConfirmLeave(navigation: any, active: boolean) {
+export function useConfirmLeave(navigation: NavigationProp<ParamListBase>, active: boolean) {
   const [pending, setPending] = useState<any>(null);
   const leaving = useRef(false);
 
   useEffect(
     () =>
+      // [FLUJO] Intercepta la salida de la pantalla para pedir confirmación
       navigation.addListener("beforeRemove", (e: any) => {
         if (!active || leaving.current) return;
         e.preventDefault();
@@ -25,7 +27,9 @@ export function useConfirmLeave(navigation: any, active: boolean) {
       leaving.current = true;
     },
     confirmExit: () => {
+      // Se marca antes del dispatch para que beforeRemove no vuelva a interceptar esta misma acción.
       leaving.current = true;
+      // [FLUJO] Ejecuta la navegación que se había retenido
       navigation.dispatch(pending);
     },
     cancelExit: () => setPending(null),

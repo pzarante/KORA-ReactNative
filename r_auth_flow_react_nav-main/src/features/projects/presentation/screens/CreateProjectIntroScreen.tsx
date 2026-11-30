@@ -7,8 +7,9 @@ import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { CreateProjectScreenProps } from "@/src/navigation/types";
 
-export default function CreateProjectIntroScreen({ navigation }: { navigation: any }) {
+export default function CreateProjectIntroScreen({ navigation }: CreateProjectScreenProps<"CreateProjectIntro">) {
   return (
     <ScreenSurface scroll>
       <View style={styles.container} testID="create-project-intro">

@@ -9,10 +9,12 @@ import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Profile read from a KORA TAG (Figma p. 43): decide whether to add the person to a project. */
-export default function KoraTagProfileScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraTagProfileScreen({ navigation, route }: RootScreenProps<"KoraTagProfile">) {
   const profile: UserProfile = route.params.profile;
+  // [LLAMADA API] Carga el feed: cuenta proyectos creados y colaboraciones aceptadas
   const { data: feed } = useFeed();
 
   return (

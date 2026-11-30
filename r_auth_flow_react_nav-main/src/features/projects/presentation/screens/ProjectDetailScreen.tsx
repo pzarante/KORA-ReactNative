@@ -13,6 +13,7 @@ import { ui } from "@/src/shared/ui/styles";
 import { formatDate } from "@/src/shared/utils/dates";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 import ConfirmModal from "@/src/shared/ui/ConfirmModal";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** The design shows friendly titles for links ("Plan de sostenibilidad Uninorte"), so one is derived from the URL. */
 function linkTitle(url: string) {
@@ -41,15 +42,17 @@ function Section({ icon, title, children }: { icon: any; title: string; children
   );
 }
 
-export default function ProjectDetailScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function ProjectDetailScreen({ navigation, route }: RootScreenProps<"ProjectDetail">) {
   const project: Project = route.params.project;
   const stageIndex = PROJECT_STAGES.indexOf(project.etapa);
   const creador = project.creadorNombre || "Tú";
   const { isLoggedIn, profile } = useAuth();
+  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
+  // [LLAMADA API] Al enfocar, carga usuario, solicitudes del proyecto y si está guardado
   const { data, reload } = useFocusLoad(async () => {
     const userId = await useCases.currentUserId();
-    // Guests can't read Roble, so they only see the creator.
+    // Los invitados leen con token anónimo; sin sesión solo se omite la carga de solicitudes (solo ven al creador).
     const requests = userId && project.id ? await useCases.listRequests({ proyectoId: project.id }) : [];
     const saved = userId ? (await useCases.listSaved().catch(() => [] as string[])).includes(project.id) : false;
     return { userId, requests, saved };
@@ -61,6 +64,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
     const next = !saved;
     setSavedOverride(next);
     try {
+      // [LLAMADA API] Guarda o quita el proyecto de guardados
       await useCases.setSaved(project.id, next);
     } catch {
       setSavedOverride(!next);
@@ -69,7 +73,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
 
   const userId = data?.userId ?? null;
   const isCreator = !!userId && userId === project.creadorId;
-  // Left/removed members count as visitors again, so they can ask to join anew.
+  // [FLUJO] Retirados/expulsados vuelven a ser visitantes y pueden postular; un rechazado no (sigue como solicitud)
   const myRequest = data?.requests.find((r) => r.usuarioId === userId && r.estado !== "retirada" && r.estado !== "expulsada");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [left, setLeft] = useState(false);
@@ -78,6 +82,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
     setConfirmLeave(false);
     setLeaveError(null);
     try {
+      // [LLAMADA API] Sale del proyecto y notifica al equipo
       await useCases.leaveProject(project, data?.requests ?? []);
       setLeft(true);
       reload();
@@ -123,6 +128,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
   const pending = data?.requests.filter((r) => r.estado === "pendiente").length ?? 0;
 
   const askToJoin = () => {
+    // [FLUJO] Unirse exige sesión y perfil completo antes de enviar la solicitud
     if (!isLoggedIn) navigation.navigate("AccountRequired");
     else if (!profile.onboardingCompletado) navigation.navigate("CompleteProfile");
     else navigation.navigate("JoinRequest", { project });
@@ -257,6 +263,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
         {left ? (
           <Text style={styles.leaveSuccess} testID="leave-success">Saliste del proyecto con éxito</Text>
         ) : isMember && !isCreator ? (
+          // [FLUJO] El creador no puede salir: solo los demás integrantes ven el botón de salir
           <>
             {saveButton}
             {koraNodeButton}

@@ -25,6 +25,7 @@ export default function ProjectBasicInfoScreen() {
   const [communityTags, setCommunityTags] = useState<string[]>([]);
   useEffect(() => {
     let active = true;
+    // [LLAMADA API] Lee todos los proyectos para sugerir etiquetas ya usadas
     useCases
       .listProjects()
       .then((projects) => {

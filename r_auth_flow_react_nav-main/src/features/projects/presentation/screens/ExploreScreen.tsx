@@ -12,16 +12,18 @@ import { useAuth } from "@/src/features/auth/presentation/context/authContext";
 import { useDI } from "@/src/core/di/DIProvider";
 import { TOKENS } from "@/src/core/di/tokens";
 import { ProfileUseCases } from "@/src/features/auth/domain/use-cases/ProfileUseCases";
+import type { TabScreenProps } from "@/src/navigation/types";
 
 const NEW_DAYS = 3;
 const ALL = "Todos";
 
-export default function ExploreScreen({ navigation }: { navigation: any }) {
+export default function ExploreScreen({ navigation }: TabScreenProps<"Explore">) {
   const { isLoggedIn } = useAuth();
   const [tab, setTab] = useState<"projects" | "people">("projects");
   const [query, setQuery] = useState("");
   const [tag, setTag] = useState(ALL);
   const { data: feed, error, refreshing, reload } = useFeed();
+  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profiles = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projectUseCases = useProjectUseCases();
@@ -29,7 +31,7 @@ export default function ExploreScreen({ navigation }: { navigation: any }) {
 
   const scan = () => {
     if (!isLoggedIn) return navigation.navigate("AccountRequired");
-    // No camera on web: fall back to the simulated scanner.
+    // [SIMULADO] En web no hay cámara: usa el escáner simulado
     if (Platform.OS === "web") return navigation.navigate("KoraTagScan");
     setScannerVisible(true);
   };
@@ -42,12 +44,14 @@ export default function ExploreScreen({ navigation }: { navigation: any }) {
       id = JSON.parse(data)?.id;
     } catch {}
     try {
+      // [LLAMADA API] Lista todos los perfiles y filtra en cliente por el id del QR, excluyendo al propio usuario
       const [me, everyone] = await Promise.all([projectUseCases.currentUserId(), profiles.listProfiles()]);
       const profile = everyone.find((p) => p.userId === id && p.userId !== me);
+      // [FLUJO] Continúa el flujo KORA TAG con el perfil escaneado
       if (profile) navigation.navigate("KoraTagProfile", { profile });
       else Alert.alert("KORA TAG", "Ese código no es el KORA TAG de otra persona de la comunidad.");
-    } catch (err: any) {
-      Alert.alert("KORA TAG", err?.message ?? "No se pudo leer el KORA TAG");
+    } catch (err: unknown) {
+      Alert.alert("KORA TAG", err instanceof Error ? err.message : "No se pudo leer el KORA TAG");
     }
   };
 
@@ -143,6 +147,7 @@ export default function ExploreScreen({ navigation }: { navigation: any }) {
           </View>
         </ScrollView>
       )}
+      {/* Escáner QR con cámara real (móvil) */}
       <QRScannerModal visible={scannerVisible} onClose={() => setScannerVisible(false)} onScanSuccess={onScanned} />
     </ScreenSurface>
   );

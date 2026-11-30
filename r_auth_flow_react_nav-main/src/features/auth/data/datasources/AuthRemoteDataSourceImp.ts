@@ -1,8 +1,10 @@
 import { ILocalPreferences } from "@/src/shared/storage/iLocalPreferences";
+// [ALMACENAMIENTO] Tokens y usuario de sesión se guardan en AsyncStorage vía este singleton
 import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferencesAsyncStorage";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
 import { friendlyStatusMessage } from "@/src/core/roble/friendlyError";
+import { robleApiUrl, robleProjectId } from "@/src/core/roble/robleConfig";
 import { AuthUser } from "../../domain/entities/AuthUser";
 import { AuthRemoteDataSource } from "./AuthRemoteDataSource";
 
@@ -14,7 +16,8 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   private refreshInFlight?: Promise<boolean>;
 
   constructor(
-    projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
+    // [CONFIG] Project ID de Roble leído desde .env
+    projectId = robleProjectId(),
     // "signup-direct": practice accounts, no e-mail. "signup": real e-mails, Roble sends a verification code.
     private readonly signupEndpoint = process.env.EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT ?? "signup-direct",
   ) {
@@ -22,47 +25,45 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw new Error("Configura el Project ID real de Roble en el archivo .env");
     }
     this.projectId = projectId;
-    const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    // [CONFIG] URL base de Roble Auth: <API_URL>/auth/<projectId>
+    const apiUrl = robleApiUrl().replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/auth/${this.projectId}`;
     this.prefs = LocalPreferencesAsyncStorage.getInstance();
   }
 
   async login(email: string, password: string): Promise<void> {
-    try {
-      const response = await ResilientHttpClient.request(`${this.baseUrl}/login`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json; charset=UTF-8" },
-        body: JSON.stringify({ email, password }),
-      });
+    // [LLAMADA API] POST /login: devuelve accessToken y refreshToken
+    const response = await ResilientHttpClient.request(`${this.baseUrl}/login`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json; charset=UTF-8" },
+      body: JSON.stringify({ email, password }),
+    });
 
-      if (response.ok) {
-        const data = await response.json();
-        const token = data["accessToken"];
-        const refreshToken = data["refreshToken"];
-        if (!token || !refreshToken) {
-          throw new Error("Roble no devolvió los tokens de sesión");
-        }
-        await this.prefs.storeData("token", token);
-        await this.prefs.storeData("refreshToken", refreshToken);
-        await this.prefs.storeData<AuthUser>("sessionUser", { email });
-        //console.log("Token:", token, "\nRefresh Token:", refreshToken);
-        return Promise.resolve();
-      } else {
-        const body = await response.json().catch(() => ({}));
-        console.warn(`Login failed (${response.status})`, body);
-        // Roble answers the same for a wrong password and an unknown e-mail.
-        if (response.status === 400 || response.status === 401) throw new Error("Correo o contraseña incorrectos.");
-        if (response.status === 429) throw new Error("Demasiados intentos. Espera un momento e inténtalo nuevamente.");
-        throw new Error(friendlyStatusMessage(response.status));
+    if (response.ok) {
+      const data = await response.json();
+      const token = data["accessToken"];
+      const refreshToken = data["refreshToken"];
+      if (!token || !refreshToken) {
+        throw new Error("Roble no devolvió los tokens de sesión");
       }
-    } catch (e: any) {
-      //console.error("Login failed", e);
-      throw e;
+      await this.prefs.storeData("token", token);
+      await this.prefs.storeData("refreshToken", refreshToken);
+      await this.prefs.storeData<AuthUser>("sessionUser", { email });
+      //console.log("Token:", token, "\nRefresh Token:", refreshToken);
+      return Promise.resolve();
+    } else {
+      const body = await response.json().catch(() => ({}));
+      console.warn(`Login failed (${response.status})`, body);
+      // Roble answers the same for a wrong password and an unknown e-mail.
+      if (response.status === 400 || response.status === 401) throw new Error("Correo o contraseña incorrectos.");
+      if (response.status === 429) throw new Error("Demasiados intentos. Espera un momento e inténtalo nuevamente.");
+      throw new Error(friendlyStatusMessage(response.status));
     }
   }
 
   async signUp(email: string, password: string): Promise<boolean> {
     try {
+      // [LLAMADA API] POST /signup o /signup-direct según EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT (default signup-direct); con signup-direct signUp hace login() por dentro (POST /login)
       const response = await ResilientHttpClient.request(`${this.baseUrl}/${this.signupEndpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -73,6 +74,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         }),
       });
 
+      // Devuelve true = hay que verificar el email, false = ya logueado
       if (response.status === 201) {
         // With "signup" the account stays inactive until verify-email, so logging in now would fail.
         if (this.signupEndpoint === "signup") return true;
@@ -106,16 +108,19 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       const token = await this.prefs.retrieveData<string>("token");
       // Best effort: a failed server call must never keep the user signed in locally.
+      // [LLAMADA API] POST /logout con el Bearer token
       if (token) await ResilientHttpClient.request(`${this.baseUrl}/logout`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     } catch {
       // ignored on purpose
     } finally {
+      // [ALMACENAMIENTO] Borra la sesión local siempre, aunque falle el servidor
       await this.prefs.removeData("token");
       await this.prefs.removeData("refreshToken");
       await this.prefs.removeData("sessionUser");
     }
   }
   async resendCode(email: string): Promise<void> {
+    // [LLAMADA API] POST /resend-code: reenvía el código de verificación
     const response = await ResilientHttpClient.request(`${this.baseUrl}/resend-code`, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -129,6 +134,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   async validate(email: string, validationCode: string): Promise<void> {
     try {
+      // [LLAMADA API] POST /verify-email: valida el código enviado al correo
       const response = await ResilientHttpClient.request(`${this.baseUrl}/verify-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -150,6 +156,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   async refreshToken(): Promise<boolean> {
+    // [CONEXION] refreshInFlight deduplica refresh concurrentes: todos esperan la misma promesa
     if (this.refreshInFlight) return this.refreshInFlight;
     this.refreshInFlight = this.performTokenRefresh();
     try {
@@ -166,6 +173,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         console.warn("Refresh token failed", "No refresh token found");
         return false;
       }
+      // [LLAMADA API] POST /refresh-token: renueva el accessToken
       const response = await ResilientHttpClient.request(`${this.baseUrl}/refresh-token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -176,11 +184,13 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         const data = await response.json();
         const newToken = data["accessToken"];
         if (!newToken) throw new Error("Roble no devolvió un access token renovado");
+        // [ALMACENAMIENTO] Reemplaza el token guardado por el renovado
         await this.prefs.storeData("token", newToken);
         if (data["refreshToken"]) await this.prefs.storeData("refreshToken", data["refreshToken"]);
         console.log("Token refreshed successfully");
         return true;
       }
+      // [RIESGO] Si el refresh falla no se borran los tokens locales; quien llama recibe el 401
       const body = await response.json().catch(() => ({}));
       console.warn(`Refresh token failed (${response.status})`, body);
       // Any 4xx here means the refresh token is no longer valid.
@@ -193,6 +203,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   async forgotPassword(email: string): Promise<void> {
     let response: Response;
     try {
+      // [LLAMADA API] POST /forgot-password: envía enlace de recuperación
       response = await ResilientHttpClient.request(`${this.baseUrl}/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -215,42 +226,14 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       );
     }
   }
-  resetPassword(
-    email: string,
-    newPassword: string,
-    validationCode: string,
-  ): Promise<boolean> {
-    throw new Error("Method not implemented.");
-  }
-  async verifyToken(): Promise<boolean> {
-    try {
-      const token = await this.prefs.retrieveData<string>("token");
-      if (!token) return false;
-
-      const response = await ResilientHttpClient.request(`${this.baseUrl}/verify-token`, {
-        method: "GET",
-        headers: { Authorization: `Bearer ${token}` },
-      });
-
-      if (response.status === 200) {
-        console.log("Token is valid");
-        return true;
-      } else {
-        const body = await response.json();
-        console.error(`Token verification error: ${body.message}`);
-        return false;
-      }
-    } catch (e: any) {
-      console.error("Verify token failed", e);
-      return false;
-    }
-  }
-
   async getCurrentUser(): Promise<AuthUser | null> {
     const token = await this.prefs.retrieveData<string>("token");
     if (!token) return null;
+    // [ALMACENAMIENTO] Usuario actual sale del almacenamiento local, sin llamar a la API
     const savedUser = await this.prefs.retrieveData<AuthUser>("sessionUser");
+    // [RIESGO] No valida el token: uno caducado no se detecta hasta un 401
     if (savedUser?.email) return savedUser;
+    // Sin sessionUser, deriva el usuario del token
     try {
       return { email: "", userId: userIdFromToken(token) };
     } catch {

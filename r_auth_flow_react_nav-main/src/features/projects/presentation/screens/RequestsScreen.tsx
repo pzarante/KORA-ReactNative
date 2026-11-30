@@ -7,10 +7,12 @@ import { Project } from "../../domain/entities/Project";
 import { Initial, Message, timeAgo, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function RequestsScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function RequestsScreen({ navigation, route }: RootScreenProps<"Requests">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
+  // [LLAMADA API] Al enfocar, carga solicitudes pendientes del proyecto
   const { data: requests, error } = useFocusLoad(
     async () => (await useCases.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "pendiente"),
     [useCases, project.id],
@@ -34,7 +36,7 @@ export default function RequestsScreen({ navigation, route }: { navigation: any;
             <View style={styles.header}>
               <Initial name={request.usuarioNombre} />
               <View style={styles.flex}>
-                <Text numberOfLines={1} style={styles.name}>{request.usuarioNombre}</Text>
+                <Text numberOfLines={2} style={styles.name}>{request.usuarioNombre}</Text>
                 <Text style={styles.time}>{timeAgo(request.createdAt)}</Text>
               </View>
               <Text style={styles.link}>Ver perfil</Text>

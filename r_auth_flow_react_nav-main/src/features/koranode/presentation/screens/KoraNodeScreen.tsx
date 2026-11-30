@@ -8,12 +8,14 @@ import { useFocusLoad } from "@/src/shared/hooks/useFocusLoad";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { colors } from "@/src/shared/ui/tokens";
 import { Chip, InfoCard, k, KoraNodeHeader, StatusPill, StepsCard, useKoraNode, WideButton } from "../components/koraNode";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Entry point from the project: links the device the first time, then it is the hub to start meetings. */
-export default function KoraNodeScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraNodeScreen({ navigation, route }: RootScreenProps<"KoraNode">) {
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
   // Wrapped in an object so "no link yet" (null) is not mistaken for "still loading".
+  // [LLAMADA API] Al enfocar, consulta si el proyecto ya tiene KORA NODE vinculado
   const { data, error, reload } = useFocusLoad(async () => ({ link: await koraNode.getLink(project.id) }), [koraNode, project.id]);
 
   return (
@@ -42,7 +44,7 @@ export default function KoraNodeScreen({ navigation, route }: { navigation: any;
   );
 }
 
-function Sync({ navigation, project }: { navigation: any; project: Project }) {
+function Sync({ navigation, project }: { navigation: RootScreenProps<"KoraNode">["navigation"]; project: Project }) {
   const koraNode = useKoraNode();
   const { profile } = useAuth();
   const code = koraNode.syncCode(project.id);
@@ -51,6 +53,7 @@ function Sync({ navigation, project }: { navigation: any; project: Project }) {
 
   // The device is simulated: it "hears" the code a few seconds after the screen opens.
   useEffect(() => {
+    // [SIMULADO] Sincronización con el dispositivo simulado; al terminar navega a KoraNodeSynced
     let active = true;
     setError(null);
     koraNode
@@ -115,7 +118,7 @@ function Sync({ navigation, project }: { navigation: any; project: Project }) {
   );
 }
 
-function Hub({ navigation, project }: { navigation: any; project: Project }) {
+function Hub({ navigation, project }: { navigation: RootScreenProps<"KoraNode">["navigation"]; project: Project }) {
   return (
     <>
       <KoraNodeHeader onBack={() => navigation.goBack()} badge="check" />
@@ -133,6 +136,7 @@ function Hub({ navigation, project }: { navigation: any; project: Project }) {
           "Comienza la reunión diciendo el objetivo de la sesión.",
         ]}
       />
+      {/* [FLUJO] Inicia reunión o abre el historial */}
       <WideButton icon="microphone-outline" label="Iniciar reunión" onPress={() => navigation.navigate("MeetingInProgress", { project })} testID="start-meeting-button" />
       <WideButton icon="file-document-outline" label="Historial de reuniones" onPress={() => navigation.navigate("MeetingHistory", { project })} outline testID="meeting-history-button" />
     </>

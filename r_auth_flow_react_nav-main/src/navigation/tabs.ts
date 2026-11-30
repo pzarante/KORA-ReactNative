@@ -1,3 +1,5 @@
+import type { NavigationProp, ParamListBase } from "@react-navigation/native";
+
 /** The bottom tabs, shared by the tab navigator and the copy shown on screens stacked over it. */
 export const APP_TABS = [
   { name: "Home", label: "Inicio", icon: "home" },
@@ -10,5 +12,5 @@ export const APP_TABS = [
 export type AppTabName = (typeof APP_TABS)[number]["name"];
 
 /** "Crear" never shows a tab: it opens the create-project flow, or asks guests for an account. */
-export const openCreate = (navigation: any, isLoggedIn: boolean) =>
+export const openCreate = (navigation: NavigationProp<ParamListBase>, isLoggedIn: boolean) =>
   navigation.navigate(isLoggedIn ? "CreateProject" : "AccountRequired");

@@ -6,8 +6,9 @@ import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { RoundButton, TopBar } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function RequestSentScreen({ navigation }: { navigation: any }) {
+export default function RequestSentScreen({ navigation }: RootScreenProps<"RequestSent">) {
   return (
     <ScreenSurface scroll>
       <TopBar right={<RoundButton icon="home-variant-outline" label="Ir al inicio" color={colors.text} onPress={() => navigation.popTo("App", { screen: "Home" })} />} />

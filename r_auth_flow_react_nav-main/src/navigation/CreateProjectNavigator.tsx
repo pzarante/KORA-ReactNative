@@ -1,3 +1,4 @@
+import { createStackNavigator } from "@react-navigation/stack";
 import React from "react";
 
 import { CreateProjectProvider } from "@/src/features/projects/presentation/context/createProjectContext";
@@ -10,7 +11,10 @@ import ProjectReviewScreen from "@/src/features/projects/presentation/screens/Pr
 import ProjectStageScreen from "@/src/features/projects/presentation/screens/ProjectStageScreen";
 import ProjectTeamScreen from "@/src/features/projects/presentation/screens/ProjectTeamScreen";
 
-import { Stack, stackOptions, successOptions } from "./stack";
+import { stackOptions, successOptions } from "./stack";
+import type { CreateProjectParamList } from "./types";
+
+const Stack = createStackNavigator<CreateProjectParamList>();
 
 /** The multi-step "create project" flow, opened as a modal over the tabs. */
 export default function CreateProjectNavigator() {

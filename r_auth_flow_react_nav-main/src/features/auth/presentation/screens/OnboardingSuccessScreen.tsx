@@ -5,8 +5,9 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import OnboardingLayout from "../components/OnboardingLayout";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingSuccessScreen({ navigation }: { navigation: any }) {
+export default function OnboardingSuccessScreen({ navigation }: RootScreenProps<"OnboardingSuccess">) {
   const { completeProfile, error } = useAuth();
 
   return (
@@ -22,6 +23,8 @@ export default function OnboardingSuccessScreen({ navigation }: { navigation: an
       <AuthPrimaryButton
         label="Ir a la comunidad"
         onPress={async () => {
+          // [LLAMADA API] Guarda el perfil en Roble
+          // [FLUJO] Si guardó, vuelve a las tabs
           if (await completeProfile()) navigation.popTo("App");
         }}
       />

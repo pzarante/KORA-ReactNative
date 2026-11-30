@@ -1,6 +1,7 @@
 import { AuthUser } from "../../domain/entities/AuthUser";
 import { AuthRemoteDataSource } from "./AuthRemoteDataSource";
 
+// [MOCK] Sin Roble: signUp devuelve false (salta VerifyEmail) y getCurrentUser devuelve null (no persiste sesión)
 export class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   async login(): Promise<void> {}
 
@@ -19,14 +20,6 @@ export class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   }
 
   async forgotPassword(): Promise<void> {}
-
-  async resetPassword(): Promise<boolean> {
-    return true;
-  }
-
-  async verifyToken(): Promise<boolean> {
-    return false;
-  }
 
   async getCurrentUser(): Promise<AuthUser | null> {
     return null;

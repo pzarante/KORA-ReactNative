@@ -13,6 +13,7 @@ import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
 import ErrorCard from "@/src/shared/ui/ErrorCard";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Roble answers "Credenciales inválidas" for a wrong password and for an unknown e-mail alike. */
 function loginErrorCard(error: string) {
@@ -25,7 +26,7 @@ function loginErrorCard(error: string) {
   return { title: "No se pudo iniciar sesión", message: error.replace(/^Login error:\s*/i, "") };
 }
 
-export default function LoginScreen({ navigation }: { navigation: any }) {
+export default function LoginScreen({ navigation }: RootScreenProps<"Login">) {
   const { login, error, loading } = useAuth();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -53,6 +54,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
 
     setEmailError(null);
     setPasswordError(null);
+    // [LLAMADA API] Login vía authContext; si va bien RootNavigator cambia de stack
     await login(email.trim(), password);
   };
 

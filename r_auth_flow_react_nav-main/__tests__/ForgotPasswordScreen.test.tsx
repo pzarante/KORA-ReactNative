@@ -38,7 +38,7 @@ function renderScreen(
   };
   const result = render(
     <AuthContext.Provider value={authValue}>
-      <ForgotPasswordScreen navigation={navigation} />
+      <ForgotPasswordScreen navigation={navigation as never} route={undefined as never} />
     </AuthContext.Provider>,
   );
   return { ...result, navigation, forgotPassword };

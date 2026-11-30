@@ -31,8 +31,11 @@ export function DIProvider({ children }: { children: React.ReactNode }) {
     // useMemo is a React Hook that lets you cache the result of a calculation between re-renders.
     const container = useMemo(() => {
         const c = new Container();
+        // [CONFIG] EXPO_PUBLIC_AUTH_MODE=mock usa datos falsos; si no, se conecta a Roble.
         const useMocks = process.env.EXPO_PUBLIC_AUTH_MODE === "mock";
 
+        // [INYECCION] Cadena por feature: DataSource -> Repository -> UseCases, registrados con TOKENS.
+        // Profile, Project y KoraNode reciben authDS para poder refrescar el token ante un 401.
         // ── Auth ──────────────────────────────────────────────
         const authDS: AuthRemoteDataSource = useMocks
             ? new MockAuthRemoteDataSource()
@@ -75,6 +78,7 @@ export function DIProvider({ children }: { children: React.ReactNode }) {
         return c;
     }, []);
 
+    // [INYECCION] Las pantallas obtienen dependencias con useDI().resolve(TOKENS.X)
     return <DIContext.Provider value={container}>{children}</DIContext.Provider>;
 }
 

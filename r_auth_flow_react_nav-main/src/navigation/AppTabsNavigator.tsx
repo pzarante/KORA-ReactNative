@@ -12,8 +12,9 @@ import MyProjectsScreen from "@/src/features/projects/presentation/screens/MyPro
 import { colors } from "@/src/shared/ui/tokens";
 
 import { APP_TABS, openCreate } from "./tabs";
+import type { TabParamList } from "./types";
 
-const Tab = createBottomTabNavigator();
+const Tab = createBottomTabNavigator<TabParamList>();
 
 // The "+" tab never shows a screen: pressing it opens the create-project flow over the tabs.
 function NoScreen() {
@@ -28,6 +29,7 @@ export default function AppTabsNavigator() {
     Explore: ExploreScreen,
     Create: NoScreen,
     MyProjects: MyProjectsScreen,
+    // [FLUJO] Pestaña Perfil: perfil propio con sesión, invitado sin ella
     Profile: isLoggedIn ? MyProfileScreen : GuestProfileScreen,
   };
 
@@ -47,10 +49,13 @@ export default function AppTabsNavigator() {
         <Tab.Screen
           key={tab.name}
           name={tab.name}
-          component={TAB_SCREENS[tab.name]}
+          // shortcut: one map of differently-typed screens, upgrade by declaring each Tab.Screen.
+          component={TAB_SCREENS[tab.name] as React.ComponentType<any>}
           listeners={tab.name === "Create" ? ({ navigation }) => ({
             tabPress: (e) => {
+              // Impide cambiar de pestaña: "Crear" no es una pantalla, solo dispara el flujo.
               e.preventDefault();
+              // [FLUJO] El "+" abre el flujo de crear proyecto o pide cuenta
               openCreate(navigation, isLoggedIn);
             },
           }) : undefined}

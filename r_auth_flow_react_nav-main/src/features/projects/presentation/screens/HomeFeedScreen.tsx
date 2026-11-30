@@ -8,11 +8,13 @@ import { useAuth } from "@/src/features/auth/presentation/context/authContext";
 import NotificationBell from "../components/NotificationBell";
 import { Initial, memberCount, Message, ProjectRow, useFeed } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
+import type { TabScreenProps } from "@/src/navigation/types";
 
 const RECENT = 10;
 
-export default function HomeFeedScreen({ navigation }: { navigation: any }) {
+export default function HomeFeedScreen({ navigation }: TabScreenProps<"Home">) {
   const { isLoggedIn, profile } = useAuth();
+  // [LLAMADA API] Feed compartido: al enfocar usa la caché y solo recarga si venció; reload() fuerza
   const { data: feed, error, refreshing, reload } = useFeed();
 
   return (

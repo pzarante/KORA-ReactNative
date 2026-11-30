@@ -10,12 +10,15 @@ import { JoinRequest, Project, RequestStatus } from "../../domain/entities/Proje
 import { TopBar, useFeed, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function ApplicantProfileScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function ApplicantProfileScreen({ navigation, route }: RootScreenProps<"ApplicantProfile">) {
   const { request, project }: { request: JoinRequest; project: Project } = route.params;
+  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projectUseCases = useProjectUseCases();
+  // [LLAMADA API] Al enfocar, carga el perfil del solicitante
   const { data: profile } = useFocusLoad(() => profileUseCases.getProfile(request.usuarioId), [profileUseCases, request.usuarioId]);
   const { data: feed } = useFeed();
   const [saving, setSaving] = useState(false);
@@ -25,6 +28,7 @@ export default function ApplicantProfileScreen({ navigation, route }: { navigati
     setSaving(true);
     setError(null);
     try {
+      // [LLAMADA API] Actualiza el estado de la solicitud y notifica al solicitante
       await projectUseCases.setRequestStatus(request.id, estado);
       void projectUseCases.notify({
         para: [request.usuarioId],
@@ -32,10 +36,11 @@ export default function ApplicantProfileScreen({ navigation, route }: { navigati
         proyectoId: project.id,
         actorNombre: project.creadorNombre,
       });
+      // [FLUJO] Si se acepta, reemplaza por MemberJoined; si no, vuelve
       if (estado === "aceptada") navigation.replace("MemberJoined", { request, project });
       else navigation.goBack();
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo responder la solicitud");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo responder la solicitud");
       setSaving(false);
     }
   };

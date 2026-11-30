@@ -7,8 +7,10 @@ import { Project } from "../../domain/entities/Project";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { CreateProjectScreenProps, RootStackParamList } from "@/src/navigation/types";
+import type { StackNavigationProp } from "@react-navigation/stack";
 
-export default function ProjectCreatedScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function ProjectCreatedScreen({ navigation, route }: CreateProjectScreenProps<"ProjectCreated">) {
   const project: Project = route.params.project;
 
   return (
@@ -23,8 +25,9 @@ export default function ProjectCreatedScreen({ navigation, route }: { navigation
           para toda la comunidad universitaria.
         </Text>
         <View style={styles.actions}>
+          {/* [FLUJO] Sale del asistente y abre el detalle del proyecto creado */}
           <TouchableOpacity
-            onPress={() => navigation.getParent()?.replace("ProjectDetail", { project })}
+            onPress={() => navigation.getParent<StackNavigationProp<RootStackParamList>>()?.replace("ProjectDetail", { project })}
             style={ui.primaryButton}
             testID="view-project-button"
           >

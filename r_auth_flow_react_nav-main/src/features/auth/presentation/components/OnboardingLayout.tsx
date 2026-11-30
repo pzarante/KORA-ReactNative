@@ -1,3 +1,5 @@
+import type { ParamListBase } from "@react-navigation/native";
+import type { StackNavigationProp } from "@react-navigation/stack";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import React from "react";
 import { StyleSheet, Text, TouchableOpacity, View } from "react-native";
@@ -16,7 +18,7 @@ type StepProps = {
   step: number;
   /** What the user has picked on this screen but not saved yet, so the bar moves while they type. */
   pending: Partial<ProfileDraft>;
-  navigation: any;
+  navigation: StackNavigationProp<ParamListBase>;
 };
 
 export default function OnboardingLayout({ children, ...stepProps }: { children: React.ReactNode } & Partial<StepProps>) {
@@ -27,7 +29,7 @@ export default function OnboardingLayout({ children, ...stepProps }: { children:
           <TouchableOpacity
             accessibilityLabel="Volver al paso anterior"
             accessibilityRole="button"
-            onPress={() => stepProps.navigation.goBack()}
+            onPress={() => stepProps.navigation?.goBack()}
             style={styles.backButton}
             testID="onboarding-back"
           >
@@ -61,8 +63,10 @@ function SkipButton({ pending, navigation }: StepProps) {
   const skip = async () => {
     setSaving(true);
     const patch = pending.nombreCompleto === undefined ? pending : { ...pending, nombreCompleto: pending.nombreCompleto.trim() };
+    // [LLAMADA API] Guarda el perfil en Roble (vía authContext)
     const saved = await completeProfile(patch);
     setSaving(false);
+    // [FLUJO] Vuelve a las tabs tras guardar
     if (saved) navigation.popTo("App");
   };
 

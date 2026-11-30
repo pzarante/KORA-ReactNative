@@ -6,6 +6,7 @@ import ProjectStepLayout from "../components/ProjectStepLayout";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import { useCreateProject } from "../context/createProjectContext";
+import type { CreateProjectScreenProps } from "@/src/navigation/types";
 
 const VISIBLE_ROLES = 3;
 
@@ -26,13 +27,17 @@ function ReviewCard({ icon, title, onEdit, children }: { icon: any; title: strin
   );
 }
 
-export default function ProjectReviewScreen({ navigation }: { navigation: any }) {
+export default function ProjectReviewScreen({ navigation }: CreateProjectScreenProps<"ProjectReview">) {
+  // [FLUJO] Usa el borrador compartido del contexto de creación
   const { draft, create, saving, error } = useCreateProject();
-  const edit = (screen: string) => navigation.navigate(screen, { fromReview: true });
+  // [FLUJO] Vuelve a un paso del asistente marcando que viene de la revisión
+  // shortcut: cast to one step so every step shares this call, upgrade by typing edit() per step.
+  const edit = (screen: string) => navigation.navigate(screen as "ProjectStage", { fromReview: true });
   const extraRoles = draft.roles.length - VISIBLE_ROLES;
 
   const submit = async () => {
     const project = await create();
+    // [FLUJO] Al crear, reinicia la pila y muestra ProjectCreated
     if (project) navigation.reset({ index: 0, routes: [{ name: "ProjectCreated", params: { project } }] });
   };
 

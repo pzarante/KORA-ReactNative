@@ -7,8 +7,9 @@ import { Initial, RoundButton } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function MemberJoinedScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function MemberJoinedScreen({ navigation, route }: RootScreenProps<"MemberJoined">) {
   const { request, project }: { request: JoinRequest; project: Project } = route.params;
 
   return (
@@ -22,7 +23,7 @@ export default function MemberJoinedScreen({ navigation, route }: { navigation: 
         <View style={styles.card}>
           <Initial name={request.usuarioNombre} size={72} />
           <View style={styles.cardText}>
-            <Text numberOfLines={1} style={styles.name}>{request.usuarioNombre}</Text>
+            <Text numberOfLines={2} style={styles.name}>{request.usuarioNombre}</Text>
             <Text style={styles.rol}>{request.rol}</Text>
           </View>
         </View>

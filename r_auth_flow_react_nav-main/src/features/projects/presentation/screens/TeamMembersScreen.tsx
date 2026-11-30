@@ -11,22 +11,26 @@ import { JoinRequest, Project } from "../../domain/entities/Project";
 import { Initial, TopBar, useFocusLoad, useProjectUseCases } from "../components/feed";
 import { colors } from "@/src/shared/ui/tokens";
 import { ui } from "@/src/shared/ui/styles";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 type Member = { id: string; request?: JoinRequest; name: string; rol: string; creator: boolean };
 
-export default function TeamMembersScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function TeamMembersScreen({ navigation, route }: RootScreenProps<"TeamMembers">) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
+  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const [kicking, setKicking] = useState<Member | null>(null);
   const [kickError, setKickError] = useState<string | null>(null);
+  // [LLAMADA API] Al enfocar, carga miembros aceptados y los perfiles de todos (whatsapp/correo de contacto)
   const { data, error, reload } = useFocusLoad(
     async () => {
       const userId = await useCases.currentUserId();
       if (!userId) return { userId, accepted: [] as JoinRequest[], contacts: {} as Record<string, string> };
       const accepted = (await useCases.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");
       const ids = [project.creadorId, ...accepted.map((r) => r.usuarioId)];
+      // [RIESGO] .catch(() => []) oculta el error: sin perfiles simplemente no se muestran contactos
       const everyone = await profileUseCases.listProfiles().catch(() => []);
       const byId = new Map(everyone.map((p) => [p.userId, p]));
       const contacts: Record<string, string> = {};
@@ -51,6 +55,7 @@ export default function TeamMembersScreen({ navigation, route }: { navigation: a
     setKicking(null);
     setKickError(null);
     try {
+      // [LLAMADA API] Expulsa al miembro y notifica
       await useCases.removeMember(project, member, data.accepted);
       reload();
     } catch {
@@ -72,7 +77,7 @@ export default function TeamMembersScreen({ navigation, route }: { navigation: a
             <Initial name={member.name} size={64} />
             <View style={styles.info}>
               <View style={styles.nameLine}>
-                <Text numberOfLines={1} style={styles.name}>{member.name}</Text>
+                <Text numberOfLines={2} style={styles.name}>{member.name}</Text>
                 {member.creator ? (
                   <View style={ui.chip}>
                     <MaterialCommunityIcons name="crown-outline" size={16} color={colors.primary} />

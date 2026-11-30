@@ -6,6 +6,7 @@ import { Project } from "@/src/features/projects/domain/entities/Project";
 import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { colors } from "@/src/shared/ui/tokens";
 import { k, KoraNodeHeader, WideButton } from "../components/koraNode";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 const NEXT = [
   { icon: "forum-outline", text: "Registra y centraliza las conversaciones del equipo." },
@@ -13,8 +14,9 @@ const NEXT = [
   { icon: "account-group-outline", text: "Comparte las notas con todo el equipo del proyecto." },
 ];
 
-export default function KoraNodeSyncedScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function KoraNodeSyncedScreen({ navigation, route }: RootScreenProps<"KoraNodeSynced">) {
   const project: Project = route.params.project;
+  // [FLUJO] Vuelve al hub de KORA NODE ya vinculado
   const toHub = () => navigation.popTo("KoraNode", { project });
 
   return (

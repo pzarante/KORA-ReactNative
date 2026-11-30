@@ -7,6 +7,8 @@ type CacheEntry<T> = {
 
 export type CachedValue<T> = CacheEntry<T> & { fresh: boolean };
 
+// [ALMACENAMIENTO] Caché en AsyncStorage con prefijo; el TTL de 60 s es solo el default (read acepta otro).
+// Las entradas vencidas no se borran: read devuelve fresh=false y sirven de respaldo offline; las malformadas se eliminan.
 const CACHE_PREFIX = "kora:cache:v1:";
 export const CACHE_TTL_MS = 60_000;
 

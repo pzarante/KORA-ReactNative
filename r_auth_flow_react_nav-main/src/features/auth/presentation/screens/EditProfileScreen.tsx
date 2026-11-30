@@ -13,9 +13,10 @@ import OptionPill from "../components/OptionPill";
 import ProfileProgress from "../components/ProfileProgress";
 import RoleDetailsFields from "../components/RoleDetailsFields";
 import { useAuth } from "../context/authContext";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 /** Every profile section on one screen; opened from "Mi perfil" and when joining a project needs more info. */
-export default function EditProfileScreen({ navigation }: { navigation: any }) {
+export default function EditProfileScreen({ navigation }: RootScreenProps<"EditProfile">) {
   const { profile, completeProfile, error, clearError } = useAuth();
   const [draft, setDraft] = useState(profile);
   const [nameError, setNameError] = useState<string>();
@@ -38,11 +39,13 @@ export default function EditProfileScreen({ navigation }: { navigation: any }) {
     const problem = contactError(draft);
     if (problem) return setContactProblem(problem);
     setSaving(true);
+    // [LLAMADA API] Guarda el perfil editado en Roble (vía authContext)
     const saved = await completeProfile({
       ...draft, nombreCompleto, infoAdicional: draft.infoAdicional.trim(), correoContacto: draft.correoContacto.trim(),
       ...detailsForRole(draft.rol, draft),
     });
     setSaving(false);
+    // [FLUJO] Vuelve atrás solo si se guardó
     if (saved) navigation.goBack();
   };
 

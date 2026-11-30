@@ -16,7 +16,8 @@ export class KoraNodeUseCases {
     return this.repository.getLink(proyectoId);
   }
 
-  /** Waits for the device to confirm the code, then saves the link for the whole team. */
+  // [SIMULADO] waitForDevice no valida el código: solo espera un retardo fijo (SIMULATED_DELAY_MS.sync)
+  /** Simula la sincronización con el dispositivo y luego guarda el vínculo para todo el equipo. */
   async syncDevice(proyectoId: string, sincronizadoPorNombre: string): Promise<NodeLink> {
     const codigo = this.syncCode(proyectoId);
     await this.repository.waitForDevice(codigo);
@@ -27,7 +28,8 @@ export class KoraNodeUseCases {
     return this.repository.listMeetings(proyectoId);
   }
 
-  /** Asks the device for the AI summary of the meeting and saves it as the team's shared notes. */
+  // [SIMULADO] El resumen IA se genera en local tras un retardo fijo, no hay dispositivo real
+  /** Genera el resumen simulado de la reunión y lo guarda como notas compartidas del equipo. */
   async finishMeeting(meeting: SummaryContext & { proyectoId: string; creadorNombre: string }): Promise<Meeting> {
     const { proyectoId, creadorNombre, ...context } = meeting;
     const summary = await this.repository.generateSummary(context);

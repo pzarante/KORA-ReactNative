@@ -16,8 +16,9 @@ import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { useAuth } from "../context/authContext";
 import { colors } from "@/src/shared/ui/tokens";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function ForgotPasswordScreen({ navigation }: { navigation: any }) {
+export default function ForgotPasswordScreen({ navigation }: RootScreenProps<"ForgotPassword">) {
   const { forgotPassword, error, loading, clearError } = useAuth();
   const [email, setEmail] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -36,6 +37,7 @@ export default function ForgotPasswordScreen({ navigation }: { navigation: any }
       return;
     }
 
+    // [LLAMADA API] Solicita recuperación de contraseña (vía authContext)
     if (await forgotPassword(normalizedEmail)) {
       setSubmitted(true);
     } else {

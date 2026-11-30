@@ -15,6 +15,7 @@ import { dayLabel } from "@/src/shared/utils/dates";
 
 type Row = AppNotification & { project: Project };
 
+// [RIESGO] Descarta en silencio notificaciones de proyectos archivados o de tipos desconocidos
 /** Keeps the notifications whose type and project still exist, so old or archived ones don't break the list. */
 export function withProjects(notifications: AppNotification[], projects: Project[]): Row[] {
   const byId = new Map(projects.map((p) => [p.id, p]));
@@ -47,11 +48,12 @@ export default function NotificationBell() {
     Animated.timing(slide, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     if (!isLoggedIn) return;
     try {
+      // [LLAMADA API] Carga notificaciones y proyectos al abrir la campana
       const [notifications, projects] = await Promise.all([ds.listNotifications(), ds.listProjects()]);
       setItems(withProjects(notifications, projects));
       setError(null);
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudieron cargar las notificaciones");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudieron cargar las notificaciones");
     }
   };
 
@@ -59,9 +61,11 @@ export default function NotificationBell() {
     const unreadIds = ids.filter((id) => items.some((n) => n.id === id && !n.leida));
     if (unreadIds.length === 0) return;
     setItems((current) => current.map((n) => (unreadIds.includes(n.id) ? { ...n, leida: true } : n)));
+    // [LLAMADA API] Marca como leídas los ids dados: uno al tocar una notificación, todos en "Marcar todas"
     ds.markNotificationsRead(unreadIds).catch((err) => setError(err?.message ?? "No se pudieron marcar las notificaciones"));
   };
 
+  // [FLUJO] Solo lo usan los botones de invitado (Login/Signup): cierra el panel y navega
   const go = (route: string) => close(() => navigation.navigate(route));
 
   const unread = items.filter((n) => !n.leida).length;
@@ -110,6 +114,7 @@ export default function NotificationBell() {
                       {newDay ? <Text style={styles.day}>{day}</Text> : null}
                       <TouchableOpacity
                         onPress={() => {
+                          // [FLUJO] Al tocar: marca leída, cierra el panel y va a la pantalla del tipo con el proyecto
                           markRead([n.id]);
                           close(() => navigation.navigate(look.screen, { project: n.project }));
                         }}

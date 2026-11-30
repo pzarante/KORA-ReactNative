@@ -34,7 +34,7 @@ function renderScreen(overrides: Partial<AuthContextType> = {}) {
             <PaperProvider>
                 <NavigationContainer>
                     <Stack.Navigator>
-                        <Stack.Screen name="Login" component={LoginScreen} />
+                        <Stack.Screen name="Login" component={LoginScreen as never} />
                     </Stack.Navigator>
                 </NavigationContainer>
             </PaperProvider>

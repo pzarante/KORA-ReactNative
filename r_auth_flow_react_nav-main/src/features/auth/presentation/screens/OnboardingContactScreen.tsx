@@ -8,8 +8,9 @@ import AuthPrimaryButton from "../components/AuthPrimaryButton";
 import ContactFields from "../components/ContactFields";
 import OnboardingLayout from "../components/OnboardingLayout";
 import { useAuth } from "../context/authContext";
+import type { RootScreenProps } from "@/src/navigation/types";
 
-export default function OnboardingContactScreen({ navigation }: { navigation: any }) {
+export default function OnboardingContactScreen({ navigation }: RootScreenProps<"OnboardingContact">) {
   const { profile, updateProfile } = useAuth();
   const [contact, setContact] = useState({ whatsapp: profile.whatsapp, correoContacto: profile.correoContacto });
   const [error, setError] = useState<string>();
@@ -37,6 +38,7 @@ export default function OnboardingContactScreen({ navigation }: { navigation: an
             const problem = contactError(contact, true);
             if (problem) return setError(problem);
             updateProfile({ ...contact, correoContacto: contact.correoContacto.trim() });
+            // [FLUJO] Guarda contacto en el borrador y sigue a OnboardingSuccess
             navigation.navigate("OnboardingSuccess");
           }}
         />

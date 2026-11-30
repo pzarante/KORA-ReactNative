@@ -5,6 +5,7 @@ import { ProjectDataSource } from "../datasources/ProjectDataSource";
 
 /** Adapts the remote/mock data source to the domain repository contract. */
 export class ProjectRepositoryImpl implements ProjectRepository {
+  // [INYECCION] Recibe el data source (remoto o mock) según el registro en DI
   constructor(private readonly dataSource: ProjectDataSource) {}
 
   createProject(project: NewProject, creadorNombre: string): Promise<Project> {
@@ -31,7 +32,7 @@ export class ProjectRepositoryImpl implements ProjectRepository {
     return this.dataSource.addComment(comment);
   }
 
-  listRequests(filter?: { proyectoId?: string; usuarioId?: string }): Promise<JoinRequest[]> {
+  listRequests(filter?: { proyectoId?: string }): Promise<JoinRequest[]> {
     return this.dataSource.listRequests(filter);
   }
 

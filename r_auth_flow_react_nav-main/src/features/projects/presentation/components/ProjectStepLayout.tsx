@@ -26,11 +26,13 @@ export default function ProjectStepLayout({ title, step, nextLabel = "Siguiente"
   const [confirmExit, setConfirmExit] = useState(false);
   const progress = step ? step / TOTAL_STEPS : 0;
 
+  // [FLUJO] Abandonar descarta el borrador: el provider vive en CreateProjectNavigator y se desmonta al salir
   const abandon = () => {
     setConfirmExit(false);
     navigation.getParent()?.goBack();
   };
 
+  // [FLUJO] Siguiente paso del asistente, o vuelve a la revisión si se vino desde ahí
   const goNext = () => {
     if (onNext) onNext();
     else if (route.params?.fromReview) navigation.goBack();

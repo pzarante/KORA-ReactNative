@@ -12,6 +12,7 @@ import { colors } from "@/src/shared/ui/tokens";
 import { Meeting, MeetingDraft } from "../../domain/entities/Meeting";
 import { k, useKoraNode } from "../components/koraNode";
 import ButtonGradient from "@/src/shared/ui/ButtonGradient";
+import type { RootScreenProps } from "@/src/navigation/types";
 
 function RemoveButton({ label, onPress, testID }: { label: string; onPress: () => void; testID: string }) {
   return (
@@ -31,7 +32,7 @@ function AddButton({ label, onPress, testID }: { label: string; onPress: () => v
 }
 
 /** Light edit of the AI summary: title, objective, and add/remove/rewrite each agreement and next step. */
-export default function EditMeetingScreen({ navigation, route }: { navigation: any; route: any }) {
+export default function EditMeetingScreen({ navigation, route }: RootScreenProps<"EditMeeting">) {
   const project: Project = route.params.project;
   const meeting: Meeting = route.params.meeting;
   const koraNode = useKoraNode();
@@ -65,9 +66,10 @@ export default function EditMeetingScreen({ navigation, route }: { navigation: a
     try {
       await koraNode.updateMeeting(meeting.id, { ...clean, editadoPorNombre });
       allowLeave();
+      // [FLUJO] Vuelve a la nota con los cambios aplicados
       navigation.popTo("MeetingNote", { project, meeting: { ...meeting, ...clean, editadoPorNombre }, justFinished: route.params.justFinished });
-    } catch (err: any) {
-      setError(err?.message ?? "No se pudo guardar la reunión");
+    } catch (err: unknown) {
+      setError(err instanceof Error ? err.message : "No se pudo guardar la reunión");
       setSaving(false);
     }
   };
