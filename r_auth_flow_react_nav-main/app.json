@@ -20,7 +20,10 @@
         "backgroundColor": "#FFFFFF",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
         "monochromeImage": "./assets/images/android-icon-monochrome.png"
-      }
+      },
+      "permissions": [
+        "android.permission.CAMERA"
+      ]
     },
     "web": {
       "output": "single",
@@ -55,8 +58,9 @@
     ],
     "extra": {
       "eas": {
-        "projectId": "bde8acf0-26a4-4f0f-8329-413e68e14498"
+        "projectId": "8645ea1c-f483-438c-b12a-421aa523220f"
       }
-    }
+    },
+    "owner": "daniel1alexs-team"
   }
 }
