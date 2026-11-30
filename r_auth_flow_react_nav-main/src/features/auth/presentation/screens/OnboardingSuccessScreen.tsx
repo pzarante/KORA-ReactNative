@@ -22,6 +22,7 @@ export default function OnboardingSuccessScreen({ navigation }: { navigation: an
       <AuthPrimaryButton
         label="Ir a la comunidad"
         onPress={async () => {
+          // [LLAMADA API] Guarda el perfil en Roble y [FLUJO] vuelve a las tabs
           if (await completeProfile()) navigation.popTo("App");
         }}
       />

@@ -53,6 +53,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
 
     setEmailError(null);
     setPasswordError(null);
+    // [LLAMADA API] Login vía authContext; si va bien RootNavigator cambia de stack
     await login(email.trim(), password);
   };
 
@@ -105,6 +106,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
 
           <TouchableOpacity
             accessibilityRole="link"
+            /* [FLUJO] Ir a recuperar contraseña */
             onPress={() => navigation.navigate("ForgotPassword")}
             style={styles.forgot}
           >
@@ -123,6 +125,7 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             <Text style={styles.footerText}>¿No tienes una cuenta?</Text>
             <TouchableOpacity
               accessibilityRole="link"
+              /* [FLUJO] Ir a registro */
               onPress={() => navigation.navigate("Signup")}
               testID="create-account-button"
             >

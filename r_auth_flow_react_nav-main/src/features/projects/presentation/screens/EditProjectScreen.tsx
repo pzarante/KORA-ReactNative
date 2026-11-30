@@ -94,12 +94,14 @@ function AddInline({ label, placeholder, onAdd, validate }: { label: string; pla
   );
 }
 
-/** Only members reach this screen (see ProjectDetail); only the creator can delete. */
+/** Only the creator reaches this screen (see ProjectDetail). */
 export default function EditProjectScreen({ navigation, route }: { navigation: any; route: any }) {
   const project: Project = route.params.project;
   const initial = Object.fromEntries(EDITABLE.map((key) => [key, project[key]])) as Draft;
+  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const ds = useProjectUseCases();
   const { profile } = useAuth();
+  // [FLUJO] Al enfocar, obtiene el usuario actual para mostrar "eliminar" solo al creador (guardar no lo comprueba)
   const { data: userId } = useFocusLoad(() => ds.currentUserId(), [ds]);
   const [draft, setDraft] = useState<Draft>(initial);
   const [pickerOpen, setPickerOpen] = useState(false);
@@ -124,6 +126,7 @@ export default function EditProjectScreen({ navigation, route }: { navigation: a
     setError(null);
     try {
       const trimmed = { ...changes, ...(changes.nombre !== undefined && { nombre: changes.nombre.trim() }) };
+      // [LLAMADA API] Guarda cambios, lee miembros aceptados y les notifica
       await ds.updateProject(project.id, trimmed);
       const accepted = (await ds.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");
       void ds.notify({
@@ -133,6 +136,7 @@ export default function EditProjectScreen({ navigation, route }: { navigation: a
         actorNombre: profile.nombreCompleto || "Un integrante",
       });
       allowLeave();
+      // [FLUJO] Regresa al detalle con el proyecto ya actualizado
       navigation.popTo("ProjectDetail", { project: { ...project, ...trimmed } });
     } catch (err: any) {
       setError(err?.message ?? "No se pudo guardar el proyecto");
@@ -144,6 +148,7 @@ export default function EditProjectScreen({ navigation, route }: { navigation: a
     setConfirmDelete(false);
     setError(null);
     try {
+      // [LLAMADA API] Archiva el proyecto (borrado lógico)
       await ds.archiveProject(project.id);
       allowLeave();
       navigation.popTo("App");

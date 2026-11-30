@@ -7,6 +7,7 @@ type CacheEntry<T> = {
 
 export type CachedValue<T> = CacheEntry<T> & { fresh: boolean };
 
+// [CONEXION] Caché en AsyncStorage con prefijo y TTL de 60 s
 const CACHE_PREFIX = "kora:cache:v1:";
 export const CACHE_TTL_MS = 60_000;
 

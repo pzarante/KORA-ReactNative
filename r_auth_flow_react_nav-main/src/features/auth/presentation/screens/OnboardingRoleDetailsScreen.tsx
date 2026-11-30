@@ -32,6 +32,7 @@ export default function OnboardingRoleDetailsScreen({ navigation }: { navigation
         label="Continuar"
         onPress={() => {
           updateProfile(detailsForRole(profile.rol, details));
+          // [FLUJO] Siguiente paso: OnboardingSkills
           navigation.navigate("OnboardingSkills");
         }}
         testID="role-details-continue"

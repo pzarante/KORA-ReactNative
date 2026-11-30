@@ -10,6 +10,7 @@ export class LocalPreferencesAsyncStorage implements ILocalPreferences {
         // private so no one can do new LocalPreferencesAsyncStorage() from outside
     }
 
+    // [CONEXION] Singleton compartido sobre AsyncStorage (token, borradores, etc.)
     static getInstance(): LocalPreferencesAsyncStorage {
         if (!LocalPreferencesAsyncStorage.instance) {
         LocalPreferencesAsyncStorage.instance = new LocalPreferencesAsyncStorage();

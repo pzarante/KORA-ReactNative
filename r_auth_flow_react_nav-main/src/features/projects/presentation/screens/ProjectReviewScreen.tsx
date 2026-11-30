@@ -27,12 +27,15 @@ function ReviewCard({ icon, title, onEdit, children }: { icon: any; title: strin
 }
 
 export default function ProjectReviewScreen({ navigation }: { navigation: any }) {
+  // [FLUJO] Usa el borrador compartido del contexto de creación
   const { draft, create, saving, error } = useCreateProject();
+  // [FLUJO] Vuelve a un paso del asistente marcando que viene de la revisión
   const edit = (screen: string) => navigation.navigate(screen, { fromReview: true });
   const extraRoles = draft.roles.length - VISIBLE_ROLES;
 
   const submit = async () => {
     const project = await create();
+    // [FLUJO] Al crear, reinicia la pila y muestra ProjectCreated
     if (project) navigation.reset({ index: 0, routes: [{ name: "ProjectCreated", params: { project } }] });
   };
 

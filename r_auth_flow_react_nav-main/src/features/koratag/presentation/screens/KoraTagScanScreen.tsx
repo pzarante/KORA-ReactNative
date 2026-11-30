@@ -20,6 +20,7 @@ const FRAME = 240;
  * after a moment, "reads" the tag of someone from the community who isn't you.
  */
 export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
+  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profiles = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projects = useProjectUseCases();
@@ -40,14 +41,17 @@ export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
 
   useEffect(() => {
     let active = true;
+    // [CONEXION] Escaneo simulado: tras un retraso elige un perfil al azar de la comunidad
     setError(null);
     const timer = setTimeout(async () => {
       try {
+        // [LLAMADA API] Lee usuario actual y todos los perfiles
         const [me, everyone] = await Promise.all([projects.currentUserId(), profiles.listProfiles()]);
         const others = everyone.filter((p) => p.userId !== me && p.nombreCompleto.trim());
         if (!active) return;
         if (others.length === 0) return setError("No encontramos KORA TAGs de otras personas todavía.");
         const scanned = others[Math.floor(Math.random() * others.length)];
+        // [FLUJO] Reemplaza por el perfil escaneado
         navigation.replace("KoraTagProfile", { profile: scanned });
       } catch (err: any) {
         if (active) setError(err?.message ?? "No se pudo leer el KORA TAG");

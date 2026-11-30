@@ -18,6 +18,7 @@ export default function AppTabBar({ navigation }: { navigation: any }) {
 
   return (
     <View style={[styles.bar, { paddingBottom: Math.max(insets.bottom, 6) }]} testID="app-tab-bar">
+      {/* [FLUJO] "Crear" abre crear proyecto/AccountRequired; el resto vuelve a la tab en "App" */}
       {APP_TABS.map((tab) => {
         const color = tab.name === active ? colors.primary : colors.muted;
         return (

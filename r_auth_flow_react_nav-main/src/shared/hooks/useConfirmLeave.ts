@@ -11,6 +11,7 @@ export function useConfirmLeave(navigation: any, active: boolean) {
 
   useEffect(
     () =>
+      // [FLUJO] Intercepta la salida de la pantalla para pedir confirmación
       navigation.addListener("beforeRemove", (e: any) => {
         if (!active || leaving.current) return;
         e.preventDefault();
@@ -26,6 +27,7 @@ export function useConfirmLeave(navigation: any, active: boolean) {
     },
     confirmExit: () => {
       leaving.current = true;
+      // [FLUJO] Ejecuta la navegación que se había retenido
       navigation.dispatch(pending);
     },
     cancelExit: () => setPending(null),

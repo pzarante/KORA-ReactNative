@@ -12,6 +12,7 @@ export default function AccountRequiredScreen({ navigation }: { navigation: any 
       <View style={styles.brand} testID="account-required-screen">
         <BrandLogo />
       </View>
+      {/* [FLUJO] Pide cuenta: ir a registro o volver */}
       <AccountPrompt
         title="Crea una cuenta para unirte"
         text="Para participar en esta iniciativa, necesitas tener una cuenta en KORA. Así, podrás completar tu perfil, ser parte de la comunidad y colaborar en proyectos."

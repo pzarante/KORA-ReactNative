@@ -23,11 +23,13 @@ export default function VerifyEmailScreen({ navigation, route }: { navigation: a
       return;
     }
     // On success the context logs in and the app moves on to onboarding by itself.
+    // [LLAMADA API] Verifica el código; si el registro se hizo en esta sesión de la app, entra logueado al onboarding; si no, solo verifica
     setError(await validate(email, code.trim()));
   };
 
   const handleResend = async () => {
     setError(null);
+    // [LLAMADA API] Reenvía el código de verificación
     const message = await resendCode(email);
     setError(message);
     setResent(!message);
@@ -82,6 +84,7 @@ export default function VerifyEmailScreen({ navigation, route }: { navigation: a
           </View>
           <View style={styles.footer}>
             <Text style={styles.footerText}>¿Correo equivocado?</Text>
+            {/* [FLUJO] Volver para cambiar el correo */}
             <TouchableOpacity accessibilityRole="button" onPress={() => navigation.goBack()} testID="change-email-button">
               <Text style={styles.link}>Volver al registro</Text>
             </TouchableOpacity>

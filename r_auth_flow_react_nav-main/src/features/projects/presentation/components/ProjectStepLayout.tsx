@@ -31,6 +31,7 @@ export default function ProjectStepLayout({ title, step, nextLabel = "Siguiente"
     navigation.getParent()?.goBack();
   };
 
+  // [FLUJO] Siguiente paso del asistente, o vuelve a la revisión si se vino desde ahí
   const goNext = () => {
     if (onNext) onNext();
     else if (route.params?.fromReview) navigation.goBack();

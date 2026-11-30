@@ -50,8 +50,10 @@ export const AuthContext = createContext<AuthContextType | undefined>(undefined)
 export function AuthProvider({ children }: { children: React.ReactNode }) {
   const di = useDI();
 
+  // [INYECCION] Obtiene los casos de uso de auth y perfil del contenedor DI
   const authUseCases = useMemo(() => di.resolve<AuthUseCases>(TOKENS.AuthUseCases), [di]);
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
+  // [CONEXION] AsyncStorage para el borrador local del perfil
   const prefs = LocalPreferencesAsyncStorage.getInstance();
 
   const [loggedUser, setLoggedUser] = useState<AuthUser | null>(null);
@@ -67,6 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearError = () => setError(null);
 
   useEffect(() => {
+    // [FLUJO] Al arrancar restaura la sesión guardada y decide si hay usuario logueado
     authUseCases.getCurrentUser()
       .then((user) => {
         setLoggedUser(user);
@@ -80,6 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
+    // [CONEXION] Carga el borrador de perfil guardado localmente
     prefs.retrieveData<ProfileDraft>("profile_draft").then((saved) => {
       if (saved) setProfile({ ...emptyProfile, ...saved });
     });
@@ -88,6 +92,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // The local draft can belong to another account, so the saved Roble profile wins once logged in.
   useEffect(() => {
     if (!isLoggedIn) return;
+    // [LLAMADA API] Trae el perfil de Roble al iniciar sesión (sin red si la caché está fresca)
     profileUseCases.getProfile()
       .then((saved) => {
         if (saved) {
@@ -101,6 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateProfile = (patch: Partial<ProfileDraft>) => {
     setProfile((current) => {
       const next = { ...current, ...patch };
+      // [CONEXION] Persiste el borrador del perfil en AsyncStorage
       void prefs.storeData("profile_draft", next);
       return next;
     });
@@ -117,6 +123,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     const merged = { ...profile, ...patch };
     const completed = { ...merged, onboardingCompletado: canJoinProjects(merged) };
     try {
+      // [LLAMADA API] Guarda el perfil en Roble
       await profileUseCases.saveProfile(completed);
       setProfile(completed);
       await prefs.storeData("profile_draft", completed);
@@ -131,9 +138,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearError();
     try {
       setLoading(true);
+      // [LLAMADA API] Login contra Roble
       await authUseCases.login(email, password);
       resetProfile();
       setNeedsOnboarding(false);
+      // [FLUJO] Marca sesión activa: RootNavigator cambia al stack autenticado
       setIsLoggedIn(true);
     } catch (err: any) {
       setError(err?.message ?? "Login failed");
@@ -146,12 +155,14 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearError();
     try {
       setLoading(true);
+      // [LLAMADA API] Registro en Roble; true si requiere verificar el correo
       if (await authUseCases.signup(email, password)) {
         pendingSignup.current = { email, password };
         return true;
       }
       resetProfile();
       // Set before isLoggedIn: without batching, AuthenticatedStack mounts with the stale value.
+      // [FLUJO] Cuenta nueva: entra logueado directo al onboarding
       setNeedsOnboarding(true);
       setIsLoggedIn(true);
     } catch (err: any) {
@@ -166,8 +177,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearError();
     try {
       setLoading(true);
+      // [LLAMADA API] Cierra sesión en Roble y borra tokens locales
       await authUseCases.logout();
       resetProfile();
+      // [FLUJO] Sin sesión: RootNavigator vuelve a las pantallas públicas
       setIsLoggedIn(false);
       setNeedsOnboarding(false);
     } catch (err: any) {
@@ -181,6 +194,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearError();
     try {
       setLoading(true);
+      // [LLAMADA API] Solicita el correo de recuperación de contraseña
       await authUseCases.forgotPassword(email);
       return true;
     } catch (err: any) {
@@ -195,9 +209,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     clearError();
     try {
       setLoading(true);
+      // [LLAMADA API] Verifica el código del correo
       await authUseCases.validate(email, validationCode);
       const pending = pendingSignup.current;
       if (pending?.email === email) {
+        // [FLUJO] Solo si el registro se hizo en esta sesión de la app (pendingSignup en memoria): inicia sesión y manda al onboarding
         await authUseCases.login(email, pending.password);
         pendingSignup.current = null;
         resetProfile();
@@ -214,6 +230,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const resendCode = async (email: string) => {
     try {
+      // [LLAMADA API] Reenvía el código de verificación
       await authUseCases.resendCode(email);
       return null;
     } catch (err: any) {
@@ -229,6 +246,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
+ // [FLUJO] Expone el estado global de sesión y perfil a toda la app
   return (
     <AuthContext.Provider value={{ loggedUser, isLoggedIn, needsOnboarding, restoring, loading, error, clearError, login, signup, logout, forgotPassword, validate, resendCode, getLoggedUser, profile, updateProfile, completeProfile }}>
       {children}

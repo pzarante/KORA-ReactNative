@@ -21,6 +21,7 @@ export const publicFeedScreens = [
   <Stack.Screen key="Comments" name="Comments" component={CommentsScreen} />,
 ];
 
+// [FLUJO] Onboarding accesible desde ambos stacks (con y sin sesión)
 /** Onboarding is reachable from both the logged-out and logged-in stacks. */
 export const onboardingScreens = [
   <Stack.Screen key="OnboardingName" name="OnboardingName" component={OnboardingNameScreen} />,

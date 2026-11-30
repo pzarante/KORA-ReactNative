@@ -24,6 +24,7 @@ const seed = (id: string, titulo: string, inicio: string, fin: string, objetivo:
 
 // In-memory data so EXPO_PUBLIC_AUTH_MODE=mock shows a linked project (p2) with history
 // and one still to link (p3); see MockProjectDataSource.
+// [CONEXION] Mock en memoria usado cuando EXPO_PUBLIC_AUTH_MODE=mock (sin Roble)
 export class MockKoraNodeDataSource implements KoraNodeDataSource {
   private links: NodeLink[] = [{ proyectoId: "p2", codigo: "KORA-7F3B", sincronizadoPorNombre: "Ana Torres", createdAt: "2026-10-30T15:00:00.000Z" }];
   private meetings: Meeting[] = [

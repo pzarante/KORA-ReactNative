@@ -42,8 +42,10 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
     setFinishing(true);
     setError(null);
     try {
+      // [LLAMADA API] Lee miembros aceptados para el resumen y las notificaciones
       const accepted = (await projects.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");
       const autor = profile.nombreCompleto || "Un integrante";
+      // [CONEXION] Resumen IA simulado en local; [LLAMADA API] lo guarda como reunión (insert en "reunion")
       const meeting = await koraNode.finishMeeting({
         proyectoId: project.id,
         proyectoNombre: project.nombre,
@@ -53,6 +55,7 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
         fin: new Date().toISOString(),
         creadorNombre: autor,
       });
+      // [LLAMADA API] Notifica al equipo que hay un nuevo resumen
       void projects.notify({
         para: [project.creadorId, ...accepted.map((r) => r.usuarioId)],
         tipo: "reunion",
@@ -63,6 +66,7 @@ export default function MeetingInProgressScreen({ navigation, route }: { navigat
       // Already saved: if the person left meanwhile, the notes simply wait in the history.
       if (!mounted.current) return;
       allowLeave();
+      // [FLUJO] Reemplaza por la nota recién creada
       navigation.replace("MeetingNote", { project, meeting, justFinished: true });
     } catch (err: any) {
       if (!mounted.current) return;

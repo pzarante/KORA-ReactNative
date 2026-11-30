@@ -27,6 +27,7 @@ const navigationTheme = {
   },
 };
 
+// [FLUJO] Punto de entrada: fuentes -> DIProvider (inyección) -> AuthProvider (sesión) -> RootNavigator (pantallas).
 export default function App() {
   const [fontsLoaded, fontError] = useFonts(brandFonts);
 
@@ -43,10 +44,13 @@ export default function App() {
 
   return (
     <SafeAreaProvider>
+      {/* [INYECCION] Crea y expone el contenedor de dependencias a toda la app */}
       <DIProvider>
+        {/* [FLUJO] Estado global de sesión (login/logout/usuario actual) */}
         <AuthProvider>
           <PaperProvider theme={brandTheme}>
             <NavigationContainer theme={navigationTheme}>
+              {/* [FLUJO] Decide qué stack mostrar según la sesión */}
               <RootNavigator />
             </NavigationContainer>
           </PaperProvider>

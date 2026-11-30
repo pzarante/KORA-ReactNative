@@ -16,7 +16,9 @@ import { colors } from "@/src/shared/ui/tokens";
 export default function KoraTagSelectProjectScreen({ navigation, route }: { navigation: any; route: any }) {
   const person: UserProfile = route.params.profile;
   const { profile: me } = useAuth();
+  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
+  // [FLUJO] Feed para listar mis proyectos y solicitudes existentes
   const { data: feed, error: loadError } = useFeed();
   const [selected, setSelected] = useState<Project | null>(null);
   const [saving, setSaving] = useState(false);
@@ -34,9 +36,11 @@ export default function KoraTagSelectProjectScreen({ navigation, route }: { navi
     try {
       // If they had already asked to join, accept that request instead of adding a second row.
       const pending = feed?.requests.find((r) => r.proyectoId === selected.id && r.usuarioId === person.userId && r.estado === "pendiente");
+      // [LLAMADA API] Acepta solicitud pendiente o agrega al miembro, y lo notifica
       if (pending) await useCases.setRequestStatus(pending.id, "aceptada");
       else await useCases.addMember({ proyectoId: selected.id, usuarioId: person.userId, usuarioNombre: person.nombreCompleto, rol: person.rol || "Integrante" });
       void useCases.notify({ para: [person.userId], tipo: "kora_tag", proyectoId: selected.id, actorNombre: me.nombreCompleto || selected.creadorNombre });
+      // [FLUJO] Reemplaza por la pantalla de confirmación de KORA TAG
       navigation.replace("KoraTagJoined", { profile: person, project: selected });
     } catch (err: any) {
       setError(err?.message ?? "No se pudo agregar a la persona");

@@ -13,6 +13,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   const { isLoggedIn, profile } = useAuth();
+  // [FLUJO] Al enfocar, carga los comentarios del proyecto
   const { data: comments, error, reload } = useFocusLoad(() => useCases.listComments(project.id), [useCases, project.id]);
   const [text, setText] = useState("");
   const [guestName, setGuestName] = useState("");
@@ -28,6 +29,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
     setSending(true);
     setSendError(null);
     try {
+      // [LLAMADA API] Publica el comentario y notifica al autor respondido y al creador
       await useCases.addComment({ proyectoId: project.id, texto: text.trim(), respuestaA: replyTo?.id ?? null, autorNombre: author });
       // A reply to the creator's own comment only sends them the "respondió" notification.
       const repliedTo = replyTo?.autorId ?? null;

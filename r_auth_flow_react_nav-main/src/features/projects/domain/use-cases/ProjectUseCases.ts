@@ -7,6 +7,7 @@ import { ProjectRepository } from "../repositories/ProjectRepository";
  * from the DI container instead of talking to a data source.
  */
 export class ProjectUseCases {
+  // [INYECCION] Recibe el ProjectRepository desde el contenedor DI
   constructor(private readonly repository: ProjectRepository) {}
 
   createProject(project: NewProject, creadorNombre: string): Promise<Project> {
@@ -75,6 +76,7 @@ export class ProjectUseCases {
 
   /** The current user leaves `project`; `team` is the project's requests (as listRequests returns them). */
   async leaveProject(project: Project, team: JoinRequest[]): Promise<void> {
+    // [FLUJO] Salir del proyecto: marca la solicitud como "retirada" y notifica al equipo
     const me = await this.repository.currentUserId();
     const mine = team.find((r) => r.usuarioId === me && r.estado === "aceptada");
     if (!mine) throw new Error("No formas parte de este proyecto");
@@ -85,6 +87,7 @@ export class ProjectUseCases {
 
   /** The creator removes `member` (an accepted request) from `project`. */
   async removeMember(project: Project, member: JoinRequest, team: JoinRequest[]): Promise<void> {
+    // [FLUJO] Expulsar miembro: marca "expulsada" y notifica al expulsado y al resto
     await this.repository.setRequestStatus(member.id, "expulsada");
     await this.repository.notify({ para: [member.usuarioId], tipo: "expulsion", proyectoId: project.id, actorNombre: project.creadorNombre });
     const others = team.filter((r) => r.estado === "aceptada" && r.id !== member.id).map((r) => r.usuarioId);

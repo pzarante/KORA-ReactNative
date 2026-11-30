@@ -15,6 +15,7 @@ const NEXT = [
 
 export default function KoraNodeSyncedScreen({ navigation, route }: { navigation: any; route: any }) {
   const project: Project = route.params.project;
+  // [FLUJO] Vuelve al hub de KORA NODE ya vinculado
   const toHub = () => navigation.popTo("KoraNode", { project });
 
   return (

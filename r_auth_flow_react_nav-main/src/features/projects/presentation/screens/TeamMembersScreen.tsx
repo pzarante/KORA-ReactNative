@@ -17,10 +17,12 @@ type Member = { id: string; request?: JoinRequest; name: string; rol: string; cr
 export default function TeamMembersScreen({ navigation, route }: { navigation: any; route: any }) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
+  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const [kicking, setKicking] = useState<Member | null>(null);
   const [kickError, setKickError] = useState<string | null>(null);
+  // [FLUJO] Al enfocar, carga miembros aceptados y sus perfiles
   const { data, error, reload } = useFocusLoad(
     async () => {
       const userId = await useCases.currentUserId();
@@ -51,6 +53,7 @@ export default function TeamMembersScreen({ navigation, route }: { navigation: a
     setKicking(null);
     setKickError(null);
     try {
+      // [LLAMADA API] Expulsa al miembro y notifica
       await useCases.removeMember(project, member, data.accepted);
       reload();
     } catch {

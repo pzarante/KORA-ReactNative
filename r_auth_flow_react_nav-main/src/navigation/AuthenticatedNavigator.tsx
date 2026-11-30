@@ -31,6 +31,7 @@ import { sheetOptions, Stack, stackOptions, successOptions } from "./stack";
 export default function AuthenticatedNavigator() {
   const { needsOnboarding } = useAuth();
 
+ // [FLUJO] Usuario recién registrado arranca en onboarding; si no, en las tabs
   return (
     <Stack.Navigator
       initialRouteName={needsOnboarding ? "OnboardingName" : "App"}

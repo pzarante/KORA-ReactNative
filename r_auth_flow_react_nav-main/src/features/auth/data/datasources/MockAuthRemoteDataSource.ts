@@ -1,6 +1,7 @@
 import { AuthUser } from "../../domain/entities/AuthUser";
 import { AuthRemoteDataSource } from "./AuthRemoteDataSource";
 
+// [CONEXION] Mock de auth: no llama a Roble (para pruebas en lugar del real)
 export class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   async login(): Promise<void> {}
 

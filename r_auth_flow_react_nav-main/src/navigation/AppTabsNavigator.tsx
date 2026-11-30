@@ -28,6 +28,7 @@ export default function AppTabsNavigator() {
     Explore: ExploreScreen,
     Create: NoScreen,
     MyProjects: MyProjectsScreen,
+    // [FLUJO] Pestaña Perfil: perfil propio con sesión, invitado sin ella
     Profile: isLoggedIn ? MyProfileScreen : GuestProfileScreen,
   };
 
@@ -51,6 +52,7 @@ export default function AppTabsNavigator() {
           listeners={tab.name === "Create" ? ({ navigation }) => ({
             tabPress: (e) => {
               e.preventDefault();
+              // [FLUJO] El "+" abre el flujo de crear proyecto o pide cuenta
               openCreate(navigation, isLoggedIn);
             },
           }) : undefined}

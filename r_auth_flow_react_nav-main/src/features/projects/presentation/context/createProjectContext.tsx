@@ -32,6 +32,7 @@ const CreateProjectContext = createContext<CreateProjectContextType | undefined>
 
 export function CreateProjectProvider({ children }: { children: React.ReactNode }) {
   const di = useDI();
+  // [INYECCION] Obtiene ProjectUseCases del contenedor DI
   const projectUseCases = useMemo(() => di.resolve<ProjectUseCases>(TOKENS.ProjectUseCases), [di]);
   const { profile } = useAuth();
   const [draft, setDraft] = useState<NewProject>(emptyDraft);
@@ -40,6 +41,7 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
 
   const update = (patch: Partial<NewProject>) => setDraft((current) => ({ ...current, ...patch }));
 
+  // [FLUJO] Envía el borrador compartido entre pasos del asistente para crear el proyecto
   const create = async () => {
     setError(null);
     setSaving(true);
@@ -54,6 +56,7 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
   };
 
   return (
+    // [FLUJO] Estado del borrador compartido por todas las pantallas de creación
     <CreateProjectContext.Provider value={{ draft, update, create, saving, error }}>
       {children}
     </CreateProjectContext.Provider>

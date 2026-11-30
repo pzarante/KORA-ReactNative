@@ -61,8 +61,10 @@ function SkipButton({ pending, navigation }: StepProps) {
   const skip = async () => {
     setSaving(true);
     const patch = pending.nombreCompleto === undefined ? pending : { ...pending, nombreCompleto: pending.nombreCompleto.trim() };
+    // [LLAMADA API] Guarda el perfil en Roble (vía authContext)
     const saved = await completeProfile(patch);
     setSaving(false);
+    // [FLUJO] Vuelve a las tabs tras guardar
     if (saved) navigation.popTo("App");
   };
 

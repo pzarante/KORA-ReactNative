@@ -46,7 +46,9 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
   const stageIndex = PROJECT_STAGES.indexOf(project.etapa);
   const creador = project.creadorNombre || "Tú";
   const { isLoggedIn, profile } = useAuth();
+  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
+  // [FLUJO] Al enfocar, carga usuario, solicitudes del proyecto y si está guardado
   const { data, reload } = useFocusLoad(async () => {
     const userId = await useCases.currentUserId();
     // Guests can't read Roble, so they only see the creator.
@@ -61,6 +63,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
     const next = !saved;
     setSavedOverride(next);
     try {
+      // [LLAMADA API] Guarda o quita el proyecto de guardados
       await useCases.setSaved(project.id, next);
     } catch {
       setSavedOverride(!next);
@@ -78,6 +81,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
     setConfirmLeave(false);
     setLeaveError(null);
     try {
+      // [LLAMADA API] Sale del proyecto y notifica al equipo
       await useCases.leaveProject(project, data?.requests ?? []);
       setLeft(true);
       reload();
@@ -123,6 +127,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
   const pending = data?.requests.filter((r) => r.estado === "pendiente").length ?? 0;
 
   const askToJoin = () => {
+    // [FLUJO] Unirse exige sesión y perfil completo antes de enviar la solicitud
     if (!isLoggedIn) navigation.navigate("AccountRequired");
     else if (!profile.onboardingCompletado) navigation.navigate("CompleteProfile");
     else navigation.navigate("JoinRequest", { project });

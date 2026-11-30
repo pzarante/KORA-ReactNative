@@ -40,6 +40,7 @@ export default function SignupScreen({ navigation }: { navigation: any }) {
     setEmailError(null);
     setPasswordError(null);
     setConfirmPasswordError(null);
+    // [FLUJO] Registro vía authContext; si requiere código va a VerifyEmail
     if (await signup(email.trim(), password)) navigation.navigate("VerifyEmail", { email: email.trim() });
   };
 
@@ -119,6 +120,7 @@ export default function SignupScreen({ navigation }: { navigation: any }) {
 
           <View style={styles.footer}>
             <Text style={styles.footerText}>¿Ya tienes una cuenta?</Text>
+            {/* [FLUJO] Ir a login */}
             <TouchableOpacity onPress={() => navigation.navigate("Login")} testID="go-to-login-button">
               <Text style={styles.link}>Inicia sesión</Text>
             </TouchableOpacity>

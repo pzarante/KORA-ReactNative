@@ -11,6 +11,7 @@ import { ui } from "@/src/shared/ui/styles";
 export default function RequestsScreen({ navigation, route }: { navigation: any; route: any }) {
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
+  // [FLUJO] Al enfocar, carga solicitudes pendientes del proyecto
   const { data: requests, error } = useFocusLoad(
     async () => (await useCases.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "pendiente"),
     [useCases, project.id],

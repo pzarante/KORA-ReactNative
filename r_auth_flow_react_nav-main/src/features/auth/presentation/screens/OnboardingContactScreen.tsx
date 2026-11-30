@@ -37,6 +37,7 @@ export default function OnboardingContactScreen({ navigation }: { navigation: an
             const problem = contactError(contact, true);
             if (problem) return setError(problem);
             updateProfile({ ...contact, correoContacto: contact.correoContacto.trim() });
+            // [FLUJO] Guarda contacto en el borrador y sigue a OnboardingSuccess
             navigation.navigate("OnboardingSuccess");
           }}
         />

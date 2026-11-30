@@ -17,6 +17,7 @@ export function skippedReason(body: any): string | null {
   return skipped.length > 0 ? String(skipped[0]?.reason ?? "Roble no guardó la información") : null;
 }
 
+// [CONEXION] Cliente de la base de datos Roble usado por ProjectRemoteDataSource y KoraNodeRemoteDataSource (Auth y Profile usan ResilientHttpClient directo).
 export class RobleDatabase {
   private readonly baseUrl: string;
   private readonly authUrl: string;
@@ -29,6 +30,7 @@ export class RobleDatabase {
   ) {
     if (!projectId) throw new Error("Missing EXPO_PUBLIC_ROBLE_PROJECT_ID env var");
     const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
+    // [CONEXION] URLs base: /database/<proyecto> para datos y /auth/<proyecto> para sesiones
     this.baseUrl = `${apiUrl}/database/${projectId}`;
     this.authUrl = `${apiUrl}/auth/${projectId}`;
   }
@@ -38,6 +40,7 @@ export class RobleDatabase {
     return token ? userIdFromToken(token) : null;
   }
 
+  // [LLAMADA API] PUT /update
   async update(table: string, id: string, updates: object, errorPrefix: string) {
     const response = await this.authorized(`${this.baseUrl}/update`, {
       method: "PUT",
@@ -46,6 +49,7 @@ export class RobleDatabase {
     await this.ensureOk(response, errorPrefix);
   }
 
+  // [LLAMADA API] GET /read?tableName=...&filtros
   async read(table: string, filter: Record<string, string>): Promise<any[]> {
     const params = new URLSearchParams({ tableName: table, ...filter });
     const response = await this.authorized(`${this.baseUrl}/read?${params}`, { method: "GET" });
@@ -56,6 +60,7 @@ export class RobleDatabase {
     return Array.isArray(rows) ? rows : [];
   }
 
+  // [LLAMADA API] POST /insert
   async insert(table: string, record: object | object[], errorPrefix: string): Promise<any> {
     const response = await this.authorized(`${this.baseUrl}/insert`, {
       method: "POST",
@@ -71,6 +76,7 @@ export class RobleDatabase {
     return body?.inserted?.[0];
   }
 
+  // [CONEXION] Agrega el token (usuario o invitado) a cada petición y lo refresca si responde 401
   private async authorized(url: string, init: RequestInit): Promise<Response> {
     const send = (accessToken: string) =>
       ResilientHttpClient.request(url, {
@@ -120,6 +126,7 @@ export class RobleDatabase {
     return session.accessToken;
   }
 
+  // [LLAMADA API] POST /auth/<proyecto>/<path> (signin-anonymous, refresh-token)
   private async postAuth(path: string, body: object): Promise<{ accessToken: string; refreshToken?: string }> {
     const response = await ResilientHttpClient.request(`${this.authUrl}/${path}`, {
       method: "POST",

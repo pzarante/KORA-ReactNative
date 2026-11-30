@@ -24,8 +24,10 @@ export default function JoinRequestScreen({ navigation, route }: { navigation: a
     setSending(true);
     setError(null);
     try {
+      // [LLAMADA API] Envía la solicitud y notifica al creador
       await useCases.sendRequest({ proyectoId: project.id, rol, mensaje: mensaje.trim(), usuarioNombre: profile.nombreCompleto });
       void useCases.notify({ para: [project.creadorId], tipo: "solicitud", proyectoId: project.id, actorNombre: profile.nombreCompleto, detalle: rol });
+      // [FLUJO] Reemplaza por la pantalla de confirmación
       navigation.replace("RequestSent");
     } catch (err: any) {
       setError(err?.message ?? "No se pudo enviar la solicitud");

@@ -32,6 +32,7 @@ export default function OnboardingBioScreen({ navigation }: { navigation: any })
             label="Continuar"
             onPress={() => {
               updateProfile({ infoAdicional: bio.trim() });
+              // [FLUJO] Siguiente paso: OnboardingContact
               navigation.navigate("OnboardingContact");
             }}
           />

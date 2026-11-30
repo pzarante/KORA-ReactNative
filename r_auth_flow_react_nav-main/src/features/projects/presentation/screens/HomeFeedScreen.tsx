@@ -13,6 +13,7 @@ const RECENT = 10;
 
 export default function HomeFeedScreen({ navigation }: { navigation: any }) {
   const { isLoggedIn, profile } = useAuth();
+  // [FLUJO] Feed compartido, se recarga al enfocar la pantalla
   const { data: feed, error, refreshing, reload } = useFeed();
 
   return (

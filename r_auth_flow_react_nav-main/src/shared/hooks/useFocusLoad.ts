@@ -2,7 +2,7 @@ import { useFocusEffect } from "@react-navigation/native";
 import { useCallback, useState } from "react";
 import { AsyncStorageCache, CACHE_TTL_MS } from "@/src/shared/storage/AsyncStorageCache";
 
-/** Runs `load` every time the screen gains focus, so lists refresh after creating or answering something. */
+/** Runs `load` when the screen gains focus, unless the cache is still fresh (CACHE_TTL_MS), so lists refresh after creating or answering something. */
 export function useFocusLoad<T>(
   load: () => Promise<T>,
   deps: unknown[],
@@ -19,6 +19,7 @@ export function useFocusLoad<T>(
     let active = true;
     const execute = async () => {
       if (!enabled) return;
+      // [CONEXION] Primero intenta servir desde la caché de AsyncStorage
       const cached = cacheKey ? await AsyncStorageCache.read<T>(cacheKey, ttlMs) : null;
       if (active && cached) setData(cached.value);
       if (!force && cached?.fresh) {
@@ -54,6 +55,7 @@ export function useFocusLoad<T>(
   const reload = useCallback(() => {
     run(true);
   }, [run]);
+  // [FLUJO] Al recibir foco recarga, salvo que la caché siga fresca (CACHE_TTL_MS); reload() siempre recarga
   useFocusEffect(focusRun);
   return { data, error, refreshing, reload };
 }

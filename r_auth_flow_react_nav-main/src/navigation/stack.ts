@@ -1,7 +1,8 @@
 import { createStackNavigator, TransitionPresets } from "@react-navigation/stack";
 
+// [FLUJO] Instancia única de Stack compartida por los navegadores de tipo stack (las tabs usan createBottomTabNavigator)
 /**
- * One stack factory shared by every navigator. Sharing the instance lets route
+ * One stack factory shared by every stack navigator. Sharing the instance lets route
  * groups (see sharedScreens.tsx) be rendered inside more than one navigator.
  */
 export const Stack = createStackNavigator();

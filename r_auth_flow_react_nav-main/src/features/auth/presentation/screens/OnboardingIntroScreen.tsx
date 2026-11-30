@@ -15,8 +15,10 @@ export default function OnboardingIntroScreen({ navigation }: { navigation: any 
 
   const later = async () => {
     setSaving(true);
+    // [LLAMADA API] Omitir onboarding: guarda el perfil actual en Roble
     const saved = await completeProfile();
     setSaving(false);
+    // [FLUJO] Vuelve a las tabs al guardar
     if (saved) navigation.popTo("App");
   };
 
@@ -33,6 +35,7 @@ export default function OnboardingIntroScreen({ navigation }: { navigation: any 
         Ahora recopilaremos algunos datos para personalizar tu perfil en KORA y que otras personas puedan conocerte mejor.
       </Text>
       <View style={styles.actions}>
+        {/* [FLUJO] Siguiente paso: OnboardingRole */}
         <AuthPrimaryButton label="Continuar" onPress={() => navigation.navigate("OnboardingRole")} testID="onboarding-intro-continue" />
         <TouchableOpacity accessibilityRole="button" disabled={saving} onPress={later} style={ui.outlineButton} testID="onboarding-intro-later">
           <Text style={ui.outlineButtonText}>{saving ? "Guardando…" : "Hacerlo más tarde"}</Text>

@@ -4,6 +4,7 @@ const MAX_CONCURRENT_REQUESTS = 2;
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 1200;
 
+// [CONEXION] Único punto donde se hace fetch(): limita concurrencia, reintenta GET/PUT y evita GET duplicados.
 export class ResilientHttpClient {
   private static activeRequests = 0;
   private static readonly waiters: (() => void)[] = [];
@@ -39,7 +40,7 @@ export class ResilientHttpClient {
       try {
         await this.acquire();
         try {
-          response = await fetch(url, init);
+          response = await fetch(url, init); // [LLAMADA API] petición HTTP real
         } finally {
           this.release();
         }

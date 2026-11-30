@@ -3,6 +3,7 @@ import { ProfileDraft, ProfileRepository } from "../repositories/ProfileReposito
 
 /** Profile operations used by the auth/profile presentation layer. */
 export class ProfileUseCases {
+  // [INYECCION] Recibe el repositorio de perfil desde el contenedor DI
   constructor(private readonly repository: ProfileRepository) {}
 
   getProfile(userId?: string): Promise<UserProfile | null> {

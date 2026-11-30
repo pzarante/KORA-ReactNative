@@ -18,6 +18,7 @@ const MINE = {
 };
 
 // In-memory data so EXPO_PUBLIC_AUTH_MODE=mock shows a populated feed.
+// [CONEXION] Mock en memoria usado cuando EXPO_PUBLIC_AUTH_MODE=mock (sin Roble)
 export class MockProjectDataSource implements ProjectDataSource {
   private projects: Project[] = [
     {

@@ -23,6 +23,7 @@ export default function ProjectCreatedScreen({ navigation, route }: { navigation
           para toda la comunidad universitaria.
         </Text>
         <View style={styles.actions}>
+          {/* [FLUJO] Sale del asistente y abre el detalle del proyecto creado */}
           <TouchableOpacity
             onPress={() => navigation.getParent()?.replace("ProjectDetail", { project })}
             style={ui.primaryButton}

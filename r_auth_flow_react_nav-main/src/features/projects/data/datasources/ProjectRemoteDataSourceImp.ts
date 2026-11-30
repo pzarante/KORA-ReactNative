@@ -27,11 +27,14 @@ const newestFirst = <T extends { createdAt: string }>(rows: T[]) =>
 export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   private readonly db: RobleDatabase;
 
+  // [INYECCION] Recibe AuthRemoteDataSource desde el contenedor DI
+  // [CONEXION] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID; el token se lee de AsyncStorage y authService solo lo renueva si responde 401
   constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
     this.db = new RobleDatabase(authService, projectId);
   }
 
   currentUserId(): Promise<string | null> {
+    // [CONEXION] Id del usuario logueado tomado de la sesión/token de Roble
     return this.db.currentUserId();
   }
 
@@ -40,11 +43,13 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     if (!creadorId) throw new Error("No hay una sesión activa para crear el proyecto");
 
     const project: Project = { ...draft, id: "", buscandoPersonas: true, creadorId, creadorNombre, createdAt: new Date().toISOString() };
+    // [LLAMADA API] insert en tabla "proyecto"
     const inserted = await this.db.insert("proyecto", this.toRecord(project), "No se pudo crear el proyecto");
     return { ...project, id: inserted?._id ?? "" };
   }
 
   async listProjects(): Promise<Project[]> {
+    // [LLAMADA API] read de todos los registros de "proyecto"
     const rows = await this.db.read("proyecto", {});
     return newestFirst(
       rows.filter((row) => !row.archivado).map((row) => ({
@@ -73,16 +78,19 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     const updates = Object.fromEntries(
       Object.entries(changes).map(([field, value]) => [PROJECT_COLUMNS[field as keyof ProjectChanges], value]),
     );
+    // [LLAMADA API] update de columnas en "proyecto"
     await this.db.update("proyecto", id, updates, "No se pudo guardar el proyecto");
   }
 
   async archiveProject(id: string) {
+    // [LLAMADA API] update "archivado" en "proyecto" (borrado lógico)
     await this.db.update("proyecto", id, { archivado: true }, "No se pudo eliminar el proyecto");
   }
 
   async listNotifications(): Promise<AppNotification[]> {
     const me = await this.currentUserId();
     if (!me) return [];
+    // [LLAMADA API] read de "notificacion" filtrado por destinatario
     const rows = await this.db.read("notificacion", { destinatario_id: me });
     return newestFirst(
       rows.map((row) => ({
@@ -103,6 +111,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
       const recipients = [...new Set(para)].filter((id) => id && id !== me);
       if (recipients.length === 0) return;
       const createdAt = new Date().toISOString();
+      // [LLAMADA API] insert de una fila de "notificacion" por destinatario
       await this.db.insert(
         "notificacion",
         recipients.map((id) => ({
@@ -123,10 +132,12 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
 
   async markNotificationsRead(ids: string[]) {
     // shortcut: Roble updates one row per call; fine for a personal inbox, batch it if inboxes get large.
+    // [LLAMADA API] update "leida" en "notificacion", una petición por id
     await Promise.all(ids.map((id) => this.db.update("notificacion", id, { leida: true }, "No se pudo marcar la notificación")));
   }
 
   async listComments(proyectoId?: string): Promise<ProjectComment[]> {
+    // [LLAMADA API] read de "comentario" (opcionalmente por proyecto)
     const rows = await this.db.read("comentario", proyectoId ? { proyecto_id: proyectoId } : {});
     return rows
       .map((row) => ({
@@ -144,6 +155,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   async addComment(comment: { proyectoId: string; texto: string; respuestaA: string | null; autorNombre: string }) {
     const autorId = await this.currentUserId();
     const createdAt = new Date().toISOString();
+    // [LLAMADA API] insert en "comentario"
     const inserted = await this.db.insert(
       "comentario",
       {
@@ -163,6 +175,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     const query: Record<string, string> = {};
     if (filter.proyectoId) query.proyecto_id = filter.proyectoId;
     if (filter.usuarioId) query.usuario_id = filter.usuarioId;
+    // [LLAMADA API] read de "solicitud" por proyecto y/o usuario
     const rows = await this.db.read("solicitud", query);
     return newestFirst(
       rows.map((row) => ({
@@ -181,6 +194,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   async sendRequest(request: { proyectoId: string; rol: string; mensaje: string; usuarioNombre: string }) {
     const usuarioId = await this.currentUserId();
     if (!usuarioId) throw new Error("Necesitas una cuenta para unirte a un proyecto");
+    // [LLAMADA API] insert de "solicitud" en estado pendiente
     await this.db.insert(
       "solicitud",
       {
@@ -197,6 +211,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   }
 
   async setRequestStatus(id: string, estado: RequestStatus) {
+    // [LLAMADA API] update del estado en "solicitud"
     await this.db.update("solicitud", id, { estado }, "No se pudo actualizar la solicitud");
   }
 
@@ -205,6 +220,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   async listSaved(): Promise<string[]> {
     const me = await this.db.currentUserId();
     if (!me) return [];
+    // [LLAMADA API] read de "guardado" del usuario actual
     const rows = await this.db.read("guardado", { usuario_id: me });
     return newestFirst(
       rows
@@ -216,18 +232,22 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   async setSaved(proyectoId: string, saved: boolean) {
     const me = await this.db.currentUserId();
     if (!me) throw new Error("Necesitas una cuenta para guardar proyectos");
+    // [LLAMADA API] read de "guardado" para ver si ya existe la fila
     const [row] = (await this.db.read("guardado", { usuario_id: me, proyecto_id: proyectoId }))
       .filter((r) => r.usuario_id === me && r.proyecto_id === proyectoId);
     const createdAt = new Date().toISOString();
     if (row) {
+      // [LLAMADA API] update "activo" en "guardado"
       await this.db.update("guardado", row._id, { activo: saved, created_at: createdAt }, "No se pudo guardar el proyecto");
     } else if (saved) {
+      // [LLAMADA API] insert en "guardado" si no existía
       await this.db.insert("guardado", { usuario_id: me, proyecto_id: proyectoId, activo: true, created_at: createdAt }, "No se pudo guardar el proyecto");
     }
   }
 
   async addMember({ proyectoId, usuarioId, usuarioNombre, rol }: { proyectoId: string; usuarioId: string; usuarioNombre: string; rol: string }) {
     // Membership is an accepted request, the same row "Aceptar" produces from a normal request.
+    // [LLAMADA API] insert de "solicitud" ya aceptada (miembro agregado por KORA TAG)
     await this.db.insert(
       "solicitud",
       { proyecto_id: proyectoId, usuario_id: usuarioId, usuario_nombre: usuarioNombre, rol, mensaje: "Agregado con KORA TAG", estado: "aceptada", created_at: new Date().toISOString() },

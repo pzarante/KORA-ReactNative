@@ -11,6 +11,7 @@ export default function GuestProfileScreen({ navigation }: { navigation: any }) 
     <ScreenSurface scroll>
       <TopBar />
       <Text style={styles.title} testID="guest-profile-screen">Mi perfil</Text>
+      {/* [FLUJO] Invitado: ir a registro o login */}
       <AccountPrompt
         title="Aún no tienes una cuenta"
         text="Estás explorando KORA como invitado. Con una cuenta podrás crear proyectos y formar equipos."

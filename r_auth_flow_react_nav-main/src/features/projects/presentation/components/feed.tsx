@@ -14,6 +14,7 @@ import NotificationBell from "./NotificationBell";
 import { useAuth } from "@/src/features/auth/presentation/context/authContext";
 
 export function useProjectUseCases() {
+  // [INYECCION] Resuelve ProjectUseCases del contenedor DI (hook compartido por las pantallas)
   const di = useDI();
   return useMemo(() => di.resolve<ProjectUseCases>(TOKENS.ProjectUseCases), [di]);
 }
@@ -30,6 +31,7 @@ export function useFeed() {
 
   useEffect(() => {
     let active = true;
+    // [CONEXION] Decodifica localmente el token guardado (sin red) para obtener el id del usuario para saber de quién es el feed
     useCases.currentUserId()
       .then((id) => active && setOwner({ isLoggedIn, userId: id }))
       .catch(() => active && setOwner({ isLoggedIn, userId: null }));
@@ -38,9 +40,11 @@ export function useFeed() {
     };
   }, [useCases, isLoggedIn]);
   const userId = owner?.isLoggedIn === isLoggedIn ? owner.userId : undefined;
+  // [CONEXION] URL de Roble y projectId desde variables de entorno, usados en la clave de caché
   const apiUrl = process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co";
   const projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID ?? "";
 
+  // [FLUJO] Recarga el feed al enfocar la pantalla (proyectos, solicitudes, comentarios)
   return useFocusLoad<Feed>(
     async () => {
       const [projects, requests, comments, userId] = await Promise.all([
@@ -53,6 +57,7 @@ export function useFeed() {
     },
     [useCases, userId],
     {
+      // [CONEXION] Caché del feed por API, proyecto y usuario (invitado si no hay sesión)
       cacheKey: userId === undefined
         ? undefined
         : `feed:${encodeURIComponent(apiUrl)}:${projectId}:${userId ?? "guest"}`,

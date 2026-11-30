@@ -1,4 +1,5 @@
 import { ILocalPreferences } from "@/src/shared/storage/iLocalPreferences";
+// [CONEXION] Tokens y usuario de sesión se guardan en AsyncStorage vía este singleton
 import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferencesAsyncStorage";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
@@ -14,6 +15,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   private refreshInFlight?: Promise<boolean>;
 
   constructor(
+    // [CONEXION] Project ID de Roble leído desde .env
     projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
     // "signup-direct": practice accounts, no e-mail. "signup": real e-mails, Roble sends a verification code.
     private readonly signupEndpoint = process.env.EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT ?? "signup-direct",
@@ -22,13 +24,16 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw new Error("Configura el Project ID real de Roble en el archivo .env");
     }
     this.projectId = projectId;
+    // [CONEXION] URL base de Roble Auth: <API_URL>/auth/<projectId>
     const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/auth/${this.projectId}`;
+    // [CONEXION] Almacenamiento local para token/refreshToken/sessionUser
     this.prefs = LocalPreferencesAsyncStorage.getInstance();
   }
 
   async login(email: string, password: string): Promise<void> {
     try {
+      // [LLAMADA API] POST /login: devuelve accessToken y refreshToken
       const response = await ResilientHttpClient.request(`${this.baseUrl}/login`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -42,6 +47,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         if (!token || !refreshToken) {
           throw new Error("Roble no devolvió los tokens de sesión");
         }
+        // [CONEXION] Guarda tokens y usuario de sesión en AsyncStorage
         await this.prefs.storeData("token", token);
         await this.prefs.storeData("refreshToken", refreshToken);
         await this.prefs.storeData<AuthUser>("sessionUser", { email });
@@ -63,6 +69,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   async signUp(email: string, password: string): Promise<boolean> {
     try {
+      // [LLAMADA API] POST /signup o /signup-direct: crea la cuenta en Roble
       const response = await ResilientHttpClient.request(`${this.baseUrl}/${this.signupEndpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -106,16 +113,19 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     try {
       const token = await this.prefs.retrieveData<string>("token");
       // Best effort: a failed server call must never keep the user signed in locally.
+      // [LLAMADA API] POST /logout con el Bearer token
       if (token) await ResilientHttpClient.request(`${this.baseUrl}/logout`, { method: "POST", headers: { Authorization: `Bearer ${token}` } });
     } catch {
       // ignored on purpose
     } finally {
+      // [CONEXION] Borra la sesión local siempre, aunque falle el servidor
       await this.prefs.removeData("token");
       await this.prefs.removeData("refreshToken");
       await this.prefs.removeData("sessionUser");
     }
   }
   async resendCode(email: string): Promise<void> {
+    // [LLAMADA API] POST /resend-code: reenvía el código de verificación
     const response = await ResilientHttpClient.request(`${this.baseUrl}/resend-code`, {
       method: "POST",
       headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -129,6 +139,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   async validate(email: string, validationCode: string): Promise<void> {
     try {
+      // [LLAMADA API] POST /verify-email: valida el código enviado al correo
       const response = await ResilientHttpClient.request(`${this.baseUrl}/verify-email`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -166,6 +177,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         console.warn("Refresh token failed", "No refresh token found");
         return false;
       }
+      // [LLAMADA API] POST /refresh-token: renueva el accessToken
       const response = await ResilientHttpClient.request(`${this.baseUrl}/refresh-token`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -176,6 +188,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         const data = await response.json();
         const newToken = data["accessToken"];
         if (!newToken) throw new Error("Roble no devolvió un access token renovado");
+        // [CONEXION] Reemplaza el token guardado por el renovado
         await this.prefs.storeData("token", newToken);
         if (data["refreshToken"]) await this.prefs.storeData("refreshToken", data["refreshToken"]);
         console.log("Token refreshed successfully");
@@ -193,6 +206,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   async forgotPassword(email: string): Promise<void> {
     let response: Response;
     try {
+      // [LLAMADA API] POST /forgot-password: envía enlace de recuperación
       response = await ResilientHttpClient.request(`${this.baseUrl}/forgot-password`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -227,6 +241,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       const token = await this.prefs.retrieveData<string>("token");
       if (!token) return false;
 
+      // [LLAMADA API] GET /verify-token: comprueba si el token sigue válido
       const response = await ResilientHttpClient.request(`${this.baseUrl}/verify-token`, {
         method: "GET",
         headers: { Authorization: `Bearer ${token}` },
@@ -249,6 +264,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   async getCurrentUser(): Promise<AuthUser | null> {
     const token = await this.prefs.retrieveData<string>("token");
     if (!token) return null;
+    // [CONEXION] Usuario actual sale del almacenamiento local, sin llamar a la API
     const savedUser = await this.prefs.retrieveData<AuthUser>("sessionUser");
     if (savedUser?.email) return savedUser;
     try {

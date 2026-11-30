@@ -35,6 +35,7 @@ export default function MeetingNoteScreen({ navigation, route }: { navigation: a
   const [error, setError] = useState<string | null>(null);
 
   // EditMeeting comes back with the saved notes in the params.
+  // [FLUJO] Sincroniza la nota local cuando llega otra por parámetros
   useEffect(() => setMeeting(route.params.meeting), [route.params.meeting]);
 
   const toggleStep = async (index: number) => {
@@ -43,6 +44,7 @@ export default function MeetingNoteScreen({ navigation, route }: { navigation: a
     setMeeting({ ...meeting, proximosPasos });
     setError(null);
     try {
+      // [LLAMADA API] Guarda el estado de los próximos pasos
       await koraNode.updateMeeting(meeting.id, { proximosPasos });
     } catch (err: any) {
       setMeeting(before);

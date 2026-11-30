@@ -61,8 +61,10 @@ function MyProjectCard({ project, members, comments, status, highlighted, onPres
 
 function Logged({ navigation, params }: { navigation: any; params?: { tab?: Tab } }) {
   const { isLoggedIn } = useAuth();
+  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
   const { data: feed, error, reload } = useFeed();
+  // [LLAMADA API] Al enfocar, carga los proyectos guardados del usuario
   const { data: savedIds } = useFocusLoad(() => useCases.listSaved().catch(() => [] as string[]), [useCases]);
   const [tab, setTab] = useState<Tab>(params?.tab ?? "mine");
   // Each "Ver mis solicitudes" brings new params: open that tab and skip the cached feed, which lacks the request just sent.

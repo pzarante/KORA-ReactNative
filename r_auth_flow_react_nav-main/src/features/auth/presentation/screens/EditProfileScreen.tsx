@@ -38,11 +38,13 @@ export default function EditProfileScreen({ navigation }: { navigation: any }) {
     const problem = contactError(draft);
     if (problem) return setContactProblem(problem);
     setSaving(true);
+    // [LLAMADA API] Guarda el perfil editado en Roble (vía authContext)
     const saved = await completeProfile({
       ...draft, nombreCompleto, infoAdicional: draft.infoAdicional.trim(), correoContacto: draft.correoContacto.trim(),
       ...detailsForRole(draft.rol, draft),
     });
     setSaving(false);
+    // [FLUJO] Vuelve atrás solo si se guardó
     if (saved) navigation.goBack();
   };
 

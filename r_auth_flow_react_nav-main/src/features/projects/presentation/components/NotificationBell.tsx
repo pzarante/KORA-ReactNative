@@ -47,6 +47,7 @@ export default function NotificationBell() {
     Animated.timing(slide, { toValue: 1, duration: 280, easing: Easing.out(Easing.cubic), useNativeDriver: true }).start();
     if (!isLoggedIn) return;
     try {
+      // [LLAMADA API] Carga notificaciones y proyectos al abrir la campana
       const [notifications, projects] = await Promise.all([ds.listNotifications(), ds.listProjects()]);
       setItems(withProjects(notifications, projects));
       setError(null);
@@ -59,9 +60,11 @@ export default function NotificationBell() {
     const unreadIds = ids.filter((id) => items.some((n) => n.id === id && !n.leida));
     if (unreadIds.length === 0) return;
     setItems((current) => current.map((n) => (unreadIds.includes(n.id) ? { ...n, leida: true } : n)));
+    // [LLAMADA API] Marca como leídas las notificaciones vistas
     ds.markNotificationsRead(unreadIds).catch((err) => setError(err?.message ?? "No se pudieron marcar las notificaciones"));
   };
 
+  // [FLUJO] Navega a la pantalla asociada a la notificación
   const go = (route: string) => close(() => navigation.navigate(route));
 
   const unread = items.filter((n) => !n.leida).length;

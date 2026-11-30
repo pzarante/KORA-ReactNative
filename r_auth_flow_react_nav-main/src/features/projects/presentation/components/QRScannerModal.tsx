@@ -25,6 +25,7 @@ export default function QRScannerModal({
   onClose,
   onScanSuccess,
 }: QRScannerModalProps) {
+  // [CONEXION] Permiso de cámara para escanear el QR del KORA TAG
   const [permission, requestPermission] = useCameraPermissions();
   const [scanned, setScanned] = useState(false);
 
@@ -68,6 +69,7 @@ export default function QRScannerModal({
   const handleBarcodeScanned = ({ data }: { data: string }) => {
     if (scanned) return;
     setScanned(true);
+    // [FLUJO] Entrega el texto del QR al padre una sola vez
     onScanSuccess(data);
   };
 
@@ -79,6 +81,7 @@ export default function QRScannerModal({
       onRequestClose={onClose}
     >
       <View style={styles.container}>
+        {/* [CONEXION] Cámara real que lee solo códigos QR */}
         <CameraView
           style={StyleSheet.absoluteFill}
           facing="back"

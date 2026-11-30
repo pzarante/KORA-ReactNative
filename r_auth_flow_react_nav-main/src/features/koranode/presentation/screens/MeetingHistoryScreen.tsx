@@ -31,6 +31,7 @@ const normalize = (text: string) => text.toLowerCase().normalize("NFD").replace(
 export default function MeetingHistoryScreen({ navigation, route }: { navigation: any; route: any }) {
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
+  // [FLUJO] Al enfocar, carga las reuniones del proyecto
   const { data: meetings, error } = useFocusLoad(() => koraNode.listMeetings(project.id), [koraNode, project.id]);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<FilterKey>("todas");

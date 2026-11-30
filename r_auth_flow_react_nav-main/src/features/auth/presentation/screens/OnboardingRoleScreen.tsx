@@ -30,6 +30,7 @@ export default function OnboardingRoleScreen({ navigation }: { navigation: any }
         onPress={() => {
           if (!selectedRole) return;
           updateProfile({ rol: selectedRole });
+          // [FLUJO] Siguiente paso: OnboardingRoleDetails
           navigation.navigate("OnboardingRoleDetails");
         }}
       />

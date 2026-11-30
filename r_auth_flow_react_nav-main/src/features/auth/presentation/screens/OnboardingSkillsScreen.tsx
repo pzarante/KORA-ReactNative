@@ -43,6 +43,7 @@ export default function OnboardingSkillsScreen({ navigation }: { navigation: any
           label="Continuar"
           onPress={() => {
             updateProfile({ habilidades: selectedSkills });
+            // [FLUJO] Siguiente paso: OnboardingBio
             navigation.navigate("OnboardingBio");
           }}
         />

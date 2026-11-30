@@ -12,6 +12,7 @@ import ButtonGradient from "@/src/shared/ui/ButtonGradient";
 export const LIVE_GREEN = "#6FBFA8";
 
 export function useKoraNode() {
+  // [INYECCION] Resuelve KoraNodeUseCases del contenedor DI
   const di = useDI();
   return useMemo(() => di.resolve<KoraNodeUseCases>(TOKENS.KoraNodeUseCases), [di]);
 }
