@@ -16,7 +16,6 @@ import { Stack, stackOptions, successOptions } from "./stack";
 export default function CreateProjectNavigator() {
   return (
     <CreateProjectProvider>
-      {/* [FLUJO] Pasos del flujo de crear proyecto, en orden */}
       <Stack.Navigator screenOptions={stackOptions}>
         <Stack.Screen name="CreateProjectIntro" component={CreateProjectIntroScreen} />
         <Stack.Screen name="ProjectStage" component={ProjectStageScreen} />

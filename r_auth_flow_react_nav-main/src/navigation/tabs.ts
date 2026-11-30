@@ -9,7 +9,6 @@ export const APP_TABS = [
 
 export type AppTabName = (typeof APP_TABS)[number]["name"];
 
-// [FLUJO] Con sesión abre CreateProject; invitado va a AccountRequired
 /** "Crear" never shows a tab: it opens the create-project flow, or asks guests for an account. */
 export const openCreate = (navigation: any, isLoggedIn: boolean) =>
   navigation.navigate(isLoggedIn ? "CreateProject" : "AccountRequired");

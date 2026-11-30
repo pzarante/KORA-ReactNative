@@ -14,7 +14,7 @@ export default function KoraNodeScreen({ navigation, route }: { navigation: any;
   const project: Project = route.params.project;
   const koraNode = useKoraNode();
   // Wrapped in an object so "no link yet" (null) is not mistaken for "still loading".
-  // [FLUJO] Al enfocar, consulta si el proyecto ya tiene KORA NODE vinculado
+  // [LLAMADA API] Al enfocar, consulta si el proyecto ya tiene KORA NODE vinculado
   const { data, error, reload } = useFocusLoad(async () => ({ link: await koraNode.getLink(project.id) }), [koraNode, project.id]);
 
   return (
@@ -52,7 +52,7 @@ function Sync({ navigation, project }: { navigation: any; project: Project }) {
 
   // The device is simulated: it "hears" the code a few seconds after the screen opens.
   useEffect(() => {
-    // [CONEXION] Sincronización con el dispositivo simulado; al terminar navega a KoraNodeSynced
+    // [SIMULADO] Sincronización con el dispositivo simulado; al terminar navega a KoraNodeSynced
     let active = true;
     setError(null);
     koraNode

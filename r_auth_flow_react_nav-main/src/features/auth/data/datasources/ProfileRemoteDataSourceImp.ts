@@ -13,7 +13,7 @@ type RemoteProfile = { _id?: string; user_id?: string; onboarding_completado?: s
 export class ProfileRemoteDataSourceImp implements ProfileDataSource {
   private readonly baseUrl: string;
   private readonly cacheScope: string;
-  // [CONEXION] Lee el token de sesión desde AsyncStorage
+  // [ALMACENAMIENTO] Lee el token de sesión desde AsyncStorage
   private readonly prefs = LocalPreferencesAsyncStorage.getInstance();
 
   constructor(
@@ -23,7 +23,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
     private readonly authService?: AuthRemoteDataSource,
   ) {
     if (!projectId) throw new Error("Missing EXPO_PUBLIC_ROBLE_PROJECT_ID env var");
-    // [CONEXION] URL base de Roble Database: <API_URL>/database/<projectId>
+    // [CONFIG] URL base de Roble Database: <API_URL>/database/<projectId>
     const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/database/${projectId}`;
     this.cacheScope = encodeURIComponent(this.baseUrl);
@@ -36,7 +36,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
     const userId = userIdFromToken(token);
     const completeProfile: UserProfile = { ...profile, userId };
     const existing = await this.findProfile(userId);
-    // [LLAMADA API] PUT /update si ya existe el perfil, si no POST /insert en tabla Usuario
+    // [LLAMADA API] findProfile (GET previo) decide: si ya existe el perfil PUT /update, si no POST /insert en tabla Usuario
     const response = existing
       ? await this.send(`${this.baseUrl}/update`, {
           method: "PUT",
@@ -57,6 +57,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
       console.warn(`Roble profile save failed (${response.status})`, body);
       throw new Error(`No se pudo guardar el perfil: ${friendlyStatusMessage(response.status)}`);
     }
+    // [RIESGO] En insert, si Roble responde 2xx pero omite la fila (skippedReason) se lanza error
     if (!existing) {
       const body = await Promise.resolve().then(() => response.json()).catch(() => ({}));
       const reason = skippedReason(body);
@@ -66,7 +67,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
       }
     }
     await Promise.all([
-      // [CONEXION] Invalida la caché local de perfiles tras guardar
+      // [ALMACENAMIENTO] Invalida la caché local de perfiles tras guardar
       AsyncStorageCache.remove(this.profileCacheKey(userId)),
       AsyncStorageCache.remove(`profiles:all:${this.cacheScope}`),
     ]);
@@ -76,7 +77,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
     const token = await this.prefs.retrieveData<string>("token");
     if (!token) return null;
     const requestedUserId = userId ?? userIdFromToken(token);
-    // [CONEXION] Caché AsyncStorage: si está fresca la devuelve sin red; si está vieja la devuelve y revalida por detrás; sin caché va a la red (y si falla usa la vieja)
+    // [ALMACENAMIENTO] Caché AsyncStorage: fresca → la devuelve sin red; vieja → la devuelve y revalida en segundo plano; sin caché → red, y si falla, error
     return this.withCache(this.profileCacheKey(requestedUserId), async () => {
       const row = await this.findProfile(requestedUserId);
       return row ? this.fromRow(row) : null;
@@ -151,7 +152,7 @@ export class ProfileRemoteDataSourceImp implements ProfileDataSource {
         headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
       });
     };
-    // [LLAMADA API] Petición con Bearer token; en 401 refresca y reintenta una vez
+    // [LLAMADA API] Petición con Bearer token; ante 401 intenta refresh una vez y reintenta; si el refresh falla devuelve el 401 original
     const response = await request();
     if (response.status !== 401 || !this.authService) return response;
     const refreshed = await this.authService.refreshToken().catch(() => false);

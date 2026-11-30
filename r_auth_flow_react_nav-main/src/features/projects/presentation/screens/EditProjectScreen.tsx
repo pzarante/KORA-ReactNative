@@ -126,6 +126,7 @@ export default function EditProjectScreen({ navigation, route }: { navigation: a
     setError(null);
     try {
       const trimmed = { ...changes, ...(changes.nombre !== undefined && { nombre: changes.nombre.trim() }) };
+      // [RIESGO] Si listRequests falla tras updateProject, el cambio ya se guardó pero se muestra error
       // [LLAMADA API] Guarda cambios, lee miembros aceptados y les notifica
       await ds.updateProject(project.id, trimmed);
       const accepted = (await ds.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");

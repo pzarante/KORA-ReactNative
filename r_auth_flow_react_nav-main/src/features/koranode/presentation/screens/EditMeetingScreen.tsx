@@ -63,7 +63,6 @@ export default function EditMeetingScreen({ navigation, route }: { navigation: a
     };
     const editadoPorNombre = profile.nombreCompleto || "Un integrante";
     try {
-      // [LLAMADA API] Guarda los cambios de la reunión
       await koraNode.updateMeeting(meeting.id, { ...clean, editadoPorNombre });
       allowLeave();
       // [FLUJO] Vuelve a la nota con los cambios aplicados

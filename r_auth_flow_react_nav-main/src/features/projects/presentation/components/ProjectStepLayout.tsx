@@ -26,6 +26,7 @@ export default function ProjectStepLayout({ title, step, nextLabel = "Siguiente"
   const [confirmExit, setConfirmExit] = useState(false);
   const progress = step ? step / TOTAL_STEPS : 0;
 
+  // [FLUJO] Abandonar descarta el borrador: el provider vive en CreateProjectNavigator y se desmonta al salir
   const abandon = () => {
     setConfirmExit(false);
     navigation.getParent()?.goBack();

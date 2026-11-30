@@ -13,7 +13,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
   const project: Project = route.params.project;
   const useCases = useProjectUseCases();
   const { isLoggedIn, profile } = useAuth();
-  // [FLUJO] Al enfocar, carga los comentarios del proyecto
+  // [LLAMADA API] Al enfocar, carga los comentarios del proyecto
   const { data: comments, error, reload } = useFocusLoad(() => useCases.listComments(project.id), [useCases, project.id]);
   const [text, setText] = useState("");
   const [guestName, setGuestName] = useState("");

@@ -74,6 +74,7 @@ export class ProjectUseCases {
     return this.repository.addMember(member);
   }
 
+  // [RIESGO] No comprueba quién llama: solo exige ser integrante aceptado según el equipo recibido
   /** The current user leaves `project`; `team` is the project's requests (as listRequests returns them). */
   async leaveProject(project: Project, team: JoinRequest[]): Promise<void> {
     // [FLUJO] Salir del proyecto: marca la solicitud como "retirada" y notifica al equipo
@@ -85,9 +86,10 @@ export class ProjectUseCases {
     await this.repository.notify({ para: [project.creadorId, ...others], tipo: "salida", proyectoId: project.id, actorNombre: mine.usuarioNombre });
   }
 
+  // [RIESGO] No comprueba quién llama: que solo el creador expulse depende de la UI (TeamMembersScreen)
   /** The creator removes `member` (an accepted request) from `project`. */
   async removeMember(project: Project, member: JoinRequest, team: JoinRequest[]): Promise<void> {
-    // [FLUJO] Expulsar miembro: marca "expulsada" y notifica al expulsado y al resto
+    // [FLUJO] Expulsar: marca "expulsada"; al expulsado le llega "expulsion" y al resto "salida" ("Un integrante salió") con el nombre del expulsado como actor
     await this.repository.setRequestStatus(member.id, "expulsada");
     await this.repository.notify({ para: [member.usuarioId], tipo: "expulsion", proyectoId: project.id, actorNombre: project.creadorNombre });
     const others = team.filter((r) => r.estado === "aceptada" && r.id !== member.id).map((r) => r.usuarioId);

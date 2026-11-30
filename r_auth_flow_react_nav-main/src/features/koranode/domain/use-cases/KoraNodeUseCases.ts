@@ -3,7 +3,6 @@ import { KoraNodeRepository } from "../repositories/KoraNodeRepository";
 
 /** KORA NODE operations used by the presentation layer. */
 export class KoraNodeUseCases {
-  // [INYECCION] Recibe el KoraNodeRepository desde el contenedor DI
   constructor(private readonly repository: KoraNodeRepository) {}
 
   /** "KORA-7F3B": derived from the project id, so every member sees the same code. */
@@ -17,8 +16,8 @@ export class KoraNodeUseCases {
     return this.repository.getLink(proyectoId);
   }
 
-  /** Waits for the device to confirm the code, then saves the link for the whole team. */
-  // [CONEXION] Sincroniza: espera confirmación del dispositivo y guarda el vínculo
+  // [SIMULADO] waitForDevice no valida el código: solo espera un retardo fijo (SIMULATED_DELAY_MS.sync)
+  /** Simula la sincronización con el dispositivo y luego guarda el vínculo para todo el equipo. */
   async syncDevice(proyectoId: string, sincronizadoPorNombre: string): Promise<NodeLink> {
     const codigo = this.syncCode(proyectoId);
     await this.repository.waitForDevice(codigo);
@@ -29,8 +28,8 @@ export class KoraNodeUseCases {
     return this.repository.listMeetings(proyectoId);
   }
 
-  /** Asks the device for the AI summary of the meeting and saves it as the team's shared notes. */
-  // [FLUJO] Pide el resumen al dispositivo y lo guarda como reunión del equipo
+  // [SIMULADO] El resumen IA se genera en local tras un retardo fijo, no hay dispositivo real
+  /** Genera el resumen simulado de la reunión y lo guarda como notas compartidas del equipo. */
   async finishMeeting(meeting: SummaryContext & { proyectoId: string; creadorNombre: string }): Promise<Meeting> {
     const { proyectoId, creadorNombre, ...context } = meeting;
     const summary = await this.repository.generateSummary(context);

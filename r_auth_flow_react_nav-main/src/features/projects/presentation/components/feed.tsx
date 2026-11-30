@@ -40,11 +40,11 @@ export function useFeed() {
     };
   }, [useCases, isLoggedIn]);
   const userId = owner?.isLoggedIn === isLoggedIn ? owner.userId : undefined;
-  // [CONEXION] URL de Roble y projectId desde variables de entorno, usados en la clave de caché
+  // [CONFIG] URL de Roble (con fallback fijo al servidor test) y projectId desde env, usados en la clave de caché
   const apiUrl = process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co";
   const projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID ?? "";
 
-  // [FLUJO] Recarga el feed al enfocar la pantalla (proyectos, solicitudes, comentarios)
+  // [LLAMADA API] Al enfocar sirve la caché y solo recarga si venció (60 s por defecto); reload() fuerza
   return useFocusLoad<Feed>(
     async () => {
       const [projects, requests, comments, userId] = await Promise.all([
@@ -57,7 +57,7 @@ export function useFeed() {
     },
     [useCases, userId],
     {
-      // [CONEXION] Caché del feed por API, proyecto y usuario (invitado si no hay sesión)
+      // [ALMACENAMIENTO] Caché del feed por API, proyecto y usuario (invitado si no hay sesión)
       cacheKey: userId === undefined
         ? undefined
         : `feed:${encodeURIComponent(apiUrl)}:${projectId}:${userId ?? "guest"}`,

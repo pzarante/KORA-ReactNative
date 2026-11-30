@@ -16,9 +16,8 @@ import { colors } from "@/src/shared/ui/tokens";
 export default function KoraTagSelectProjectScreen({ navigation, route }: { navigation: any; route: any }) {
   const person: UserProfile = route.params.profile;
   const { profile: me } = useAuth();
-  // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
-  // [FLUJO] Feed para listar mis proyectos y solicitudes existentes
+  // [LLAMADA API] Carga mis proyectos y solicitudes existentes
   const { data: feed, error: loadError } = useFeed();
   const [selected, setSelected] = useState<Project | null>(null);
   const [saving, setSaving] = useState(false);
@@ -39,6 +38,7 @@ export default function KoraTagSelectProjectScreen({ navigation, route }: { navi
       // [LLAMADA API] Acepta solicitud pendiente o agrega al miembro, y lo notifica
       if (pending) await useCases.setRequestStatus(pending.id, "aceptada");
       else await useCases.addMember({ proyectoId: selected.id, usuarioId: person.userId, usuarioNombre: person.nombreCompleto, rol: person.rol || "Integrante" });
+      // [RIESGO] notify es void, sin await: no se espera y sus errores se ignoran
       void useCases.notify({ para: [person.userId], tipo: "kora_tag", proyectoId: selected.id, actorNombre: me.nombreCompleto || selected.creadorNombre });
       // [FLUJO] Reemplaza por la pantalla de confirmación de KORA TAG
       navigation.replace("KoraTagJoined", { profile: person, project: selected });

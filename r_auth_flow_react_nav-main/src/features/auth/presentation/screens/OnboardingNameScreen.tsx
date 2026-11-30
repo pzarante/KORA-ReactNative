@@ -40,7 +40,7 @@ export default function OnboardingNameScreen({ navigation }: { navigation: any }
           onPress={() => {
             if (!name.trim()) return setError("Tu nombre es obligatorio");
             updateProfile({ nombreCompleto: name.trim() });
-            // [FLUJO] Guarda nombre en el borrador y sigue a OnboardingIntro
+            // [FLUJO] Primer paso del onboarding: guarda nombre en el borrador y sigue a OnboardingIntro
             navigation.navigate("OnboardingIntro");
           }}
         />

@@ -48,10 +48,10 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
   const { isLoggedIn, profile } = useAuth();
   // [INYECCION] ProjectUseCases vía useDI (hook useProjectUseCases)
   const useCases = useProjectUseCases();
-  // [FLUJO] Al enfocar, carga usuario, solicitudes del proyecto y si está guardado
+  // [LLAMADA API] Al enfocar, carga usuario, solicitudes del proyecto y si está guardado
   const { data, reload } = useFocusLoad(async () => {
     const userId = await useCases.currentUserId();
-    // Guests can't read Roble, so they only see the creator.
+    // Los invitados leen con token anónimo; sin sesión solo se omite la carga de solicitudes (solo ven al creador).
     const requests = userId && project.id ? await useCases.listRequests({ proyectoId: project.id }) : [];
     const saved = userId ? (await useCases.listSaved().catch(() => [] as string[])).includes(project.id) : false;
     return { userId, requests, saved };
@@ -72,7 +72,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
 
   const userId = data?.userId ?? null;
   const isCreator = !!userId && userId === project.creadorId;
-  // Left/removed members count as visitors again, so they can ask to join anew.
+  // [FLUJO] Retirados/expulsados vuelven a ser visitantes y pueden postular; un rechazado no (sigue como solicitud)
   const myRequest = data?.requests.find((r) => r.usuarioId === userId && r.estado !== "retirada" && r.estado !== "expulsada");
   const [confirmLeave, setConfirmLeave] = useState(false);
   const [left, setLeft] = useState(false);
@@ -262,6 +262,7 @@ export default function ProjectDetailScreen({ navigation, route }: { navigation:
         {left ? (
           <Text style={styles.leaveSuccess} testID="leave-success">Saliste del proyecto con éxito</Text>
         ) : isMember && !isCreator ? (
+          // [FLUJO] El creador no puede salir: solo los demás integrantes ven el botón de salir
           <>
             {saveButton}
             {koraNodeButton}

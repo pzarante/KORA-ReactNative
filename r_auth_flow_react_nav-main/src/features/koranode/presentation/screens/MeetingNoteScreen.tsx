@@ -44,7 +44,7 @@ export default function MeetingNoteScreen({ navigation, route }: { navigation: a
     setMeeting({ ...meeting, proximosPasos });
     setError(null);
     try {
-      // [LLAMADA API] Guarda el estado de los próximos pasos
+      // [LLAMADA API] Actualización optimista: guarda los pasos y, si falla, revierte con setMeeting(before)
       await koraNode.updateMeeting(meeting.id, { proximosPasos });
     } catch (err: any) {
       setMeeting(before);

@@ -13,7 +13,7 @@ const RECENT = 10;
 
 export default function HomeFeedScreen({ navigation }: { navigation: any }) {
   const { isLoggedIn, profile } = useAuth();
-  // [FLUJO] Feed compartido, se recarga al enfocar la pantalla
+  // [LLAMADA API] Feed compartido: al enfocar usa la caché y solo recarga si venció; reload() fuerza
   const { data: feed, error, refreshing, reload } = useFeed();
 
   return (

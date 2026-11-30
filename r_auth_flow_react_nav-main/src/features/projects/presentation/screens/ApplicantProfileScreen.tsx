@@ -17,7 +17,7 @@ export default function ApplicantProfileScreen({ navigation, route }: { navigati
   const di = useDI();
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projectUseCases = useProjectUseCases();
-  // [FLUJO] Al enfocar, carga el perfil del solicitante
+  // [LLAMADA API] Al enfocar, carga el perfil del solicitante
   const { data: profile } = useFocusLoad(() => profileUseCases.getProfile(request.usuarioId), [profileUseCases, request.usuarioId]);
   const { data: feed } = useFeed();
   const [saving, setSaving] = useState(false);

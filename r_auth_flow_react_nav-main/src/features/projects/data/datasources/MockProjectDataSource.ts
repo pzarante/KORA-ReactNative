@@ -17,8 +17,7 @@ const MINE = {
   creadorNombre: "Ana Torres",
 };
 
-// In-memory data so EXPO_PUBLIC_AUTH_MODE=mock shows a populated feed.
-// [CONEXION] Mock en memoria usado cuando EXPO_PUBLIC_AUTH_MODE=mock (sin Roble)
+// [MOCK] Datos en memoria usados con EXPO_PUBLIC_AUTH_MODE=mock (sin Roble) para mostrar un feed con contenido
 export class MockProjectDataSource implements ProjectDataSource {
   private projects: Project[] = [
     {

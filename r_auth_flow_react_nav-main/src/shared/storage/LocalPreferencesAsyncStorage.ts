@@ -10,7 +10,7 @@ export class LocalPreferencesAsyncStorage implements ILocalPreferences {
         // private so no one can do new LocalPreferencesAsyncStorage() from outside
     }
 
-    // [CONEXION] Singleton compartido sobre AsyncStorage (token, borradores, etc.)
+    // [ALMACENAMIENTO] Singleton compartido sobre AsyncStorage (token, borradores, etc.)
     static getInstance(): LocalPreferencesAsyncStorage {
         if (!LocalPreferencesAsyncStorage.instance) {
         LocalPreferencesAsyncStorage.instance = new LocalPreferencesAsyncStorage();
@@ -19,6 +19,7 @@ export class LocalPreferencesAsyncStorage implements ILocalPreferences {
     }
 
 
+    // [RIESGO] Todos los métodos capturan errores y solo hacen console.error (retrieveData devuelve null): un fallo al guardar el token pasa en silencio.
     async storeData<T>(key: string, value: T): Promise<void> {
         try {
             const jsonValue = JSON.stringify(value);
@@ -69,6 +70,7 @@ export class LocalPreferencesAsyncStorage implements ILocalPreferences {
             console.error(`Error replacing entries for ${key}`, e);
         }
     }
+    // [RIESGO] clearAll() lanza "Method not implemented".
     clearAll(): Promise<void> {
         throw new Error("Method not implemented.");
     }

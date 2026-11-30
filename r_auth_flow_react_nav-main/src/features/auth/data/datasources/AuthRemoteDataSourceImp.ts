@@ -1,5 +1,5 @@
 import { ILocalPreferences } from "@/src/shared/storage/iLocalPreferences";
-// [CONEXION] Tokens y usuario de sesión se guardan en AsyncStorage vía este singleton
+// [ALMACENAMIENTO] Tokens y usuario de sesión se guardan en AsyncStorage vía este singleton
 import { LocalPreferencesAsyncStorage } from "@/src/shared/storage/LocalPreferencesAsyncStorage";
 import { userIdFromToken } from "@/src/core/userIdFromToken";
 import { ResilientHttpClient } from "@/src/core/roble/ResilientHttpClient";
@@ -15,7 +15,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   private refreshInFlight?: Promise<boolean>;
 
   constructor(
-    // [CONEXION] Project ID de Roble leído desde .env
+    // [CONFIG] Project ID de Roble leído desde .env
     projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID,
     // "signup-direct": practice accounts, no e-mail. "signup": real e-mails, Roble sends a verification code.
     private readonly signupEndpoint = process.env.EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT ?? "signup-direct",
@@ -24,10 +24,9 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
       throw new Error("Configura el Project ID real de Roble en el archivo .env");
     }
     this.projectId = projectId;
-    // [CONEXION] URL base de Roble Auth: <API_URL>/auth/<projectId>
+    // [CONFIG] URL base de Roble Auth: <API_URL>/auth/<projectId>
     const apiUrl = (process.env.EXPO_PUBLIC_ROBLE_API_URL ?? "https://roble-api.test-openlab.uninorte.edu.co").replace(/\/$/, "");
     this.baseUrl = `${apiUrl}/auth/${this.projectId}`;
-    // [CONEXION] Almacenamiento local para token/refreshToken/sessionUser
     this.prefs = LocalPreferencesAsyncStorage.getInstance();
   }
 
@@ -47,7 +46,6 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         if (!token || !refreshToken) {
           throw new Error("Roble no devolvió los tokens de sesión");
         }
-        // [CONEXION] Guarda tokens y usuario de sesión en AsyncStorage
         await this.prefs.storeData("token", token);
         await this.prefs.storeData("refreshToken", refreshToken);
         await this.prefs.storeData<AuthUser>("sessionUser", { email });
@@ -69,7 +67,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
 
   async signUp(email: string, password: string): Promise<boolean> {
     try {
-      // [LLAMADA API] POST /signup o /signup-direct: crea la cuenta en Roble
+      // [LLAMADA API] POST /signup o /signup-direct según EXPO_PUBLIC_ROBLE_SIGNUP_ENDPOINT (default signup-direct); con signup-direct signUp hace login() por dentro (POST /login)
       const response = await ResilientHttpClient.request(`${this.baseUrl}/${this.signupEndpoint}`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=UTF-8" },
@@ -80,6 +78,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         }),
       });
 
+      // Devuelve true = hay que verificar el email, false = ya logueado
       if (response.status === 201) {
         // With "signup" the account stays inactive until verify-email, so logging in now would fail.
         if (this.signupEndpoint === "signup") return true;
@@ -118,7 +117,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
     } catch {
       // ignored on purpose
     } finally {
-      // [CONEXION] Borra la sesión local siempre, aunque falle el servidor
+      // [ALMACENAMIENTO] Borra la sesión local siempre, aunque falle el servidor
       await this.prefs.removeData("token");
       await this.prefs.removeData("refreshToken");
       await this.prefs.removeData("sessionUser");
@@ -161,6 +160,7 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   }
 
   async refreshToken(): Promise<boolean> {
+    // [CONEXION] refreshInFlight deduplica refresh concurrentes: todos esperan la misma promesa
     if (this.refreshInFlight) return this.refreshInFlight;
     this.refreshInFlight = this.performTokenRefresh();
     try {
@@ -188,12 +188,13 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
         const data = await response.json();
         const newToken = data["accessToken"];
         if (!newToken) throw new Error("Roble no devolvió un access token renovado");
-        // [CONEXION] Reemplaza el token guardado por el renovado
+        // [ALMACENAMIENTO] Reemplaza el token guardado por el renovado
         await this.prefs.storeData("token", newToken);
         if (data["refreshToken"]) await this.prefs.storeData("refreshToken", data["refreshToken"]);
         console.log("Token refreshed successfully");
         return true;
       }
+      // [RIESGO] Si el refresh falla no se borran los tokens locales; quien llama recibe el 401
       const body = await response.json().catch(() => ({}));
       console.warn(`Refresh token failed (${response.status})`, body);
       // Any 4xx here means the refresh token is no longer valid.
@@ -264,9 +265,11 @@ export class AuthRemoteDataSourceImpl implements AuthRemoteDataSource {
   async getCurrentUser(): Promise<AuthUser | null> {
     const token = await this.prefs.retrieveData<string>("token");
     if (!token) return null;
-    // [CONEXION] Usuario actual sale del almacenamiento local, sin llamar a la API
+    // [ALMACENAMIENTO] Usuario actual sale del almacenamiento local, sin llamar a la API
     const savedUser = await this.prefs.retrieveData<AuthUser>("sessionUser");
+    // [RIESGO] No valida el token: uno caducado no se detecta hasta un 401
     if (savedUser?.email) return savedUser;
+    // Sin sessionUser, deriva el usuario del token
     try {
       return { email: "", userId: userIdFromToken(token) };
     } catch {

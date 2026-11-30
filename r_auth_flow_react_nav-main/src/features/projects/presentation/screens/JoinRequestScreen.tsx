@@ -14,6 +14,7 @@ export default function JoinRequestScreen({ navigation, route }: { navigation: a
   const useCases = useProjectUseCases();
   const { profile } = useAuth();
   const [mensaje, setMensaje] = useState("");
+  // [FLUJO] Sin roles definidos en el proyecto, el rol por defecto es "Colaborador"
   const [rol, setRol] = useState(project.roles.length === 0 ? "Colaborador" : "");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState<string | null>(null);

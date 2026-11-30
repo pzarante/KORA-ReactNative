@@ -4,7 +4,7 @@ import { KoraNodeDataSource } from "../datasources/KoraNodeDataSource";
 
 /** Adapts the remote/mock data source to the domain repository contract. */
 export class KoraNodeRepositoryImpl implements KoraNodeRepository {
-  // [INYECCION] Recibe el data source (remoto o mock) según el registro en DI
+  // [INYECCION] Data source remoto o mock
   constructor(private readonly dataSource: KoraNodeDataSource) {}
 
   getLink(proyectoId: string): Promise<NodeLink | null> {

@@ -22,13 +22,14 @@ export default function TeamMembersScreen({ navigation, route }: { navigation: a
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const [kicking, setKicking] = useState<Member | null>(null);
   const [kickError, setKickError] = useState<string | null>(null);
-  // [FLUJO] Al enfocar, carga miembros aceptados y sus perfiles
+  // [LLAMADA API] Al enfocar, carga miembros aceptados y los perfiles de todos (whatsapp/correo de contacto)
   const { data, error, reload } = useFocusLoad(
     async () => {
       const userId = await useCases.currentUserId();
       if (!userId) return { userId, accepted: [] as JoinRequest[], contacts: {} as Record<string, string> };
       const accepted = (await useCases.listRequests({ proyectoId: project.id })).filter((r) => r.estado === "aceptada");
       const ids = [project.creadorId, ...accepted.map((r) => r.usuarioId)];
+      // [RIESGO] .catch(() => []) oculta el error: sin perfiles simplemente no se muestran contactos
       const everyone = await profileUseCases.listProfiles().catch(() => []);
       const byId = new Map(everyone.map((p) => [p.userId, p]));
       const contacts: Record<string, string> = {};

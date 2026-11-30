@@ -11,7 +11,6 @@ import AppTabsNavigator from "./AppTabsNavigator";
 import { onboardingScreens, publicFeedScreens } from "./sharedScreens";
 import { Stack } from "./stack";
 
-// [FLUJO] Pantallas disponibles sin sesión (incluye modo invitado)
 /**
  * Screens available without a session. Kept as an array of Stack.Screen
  * elements (not a component) so they live in the parent navigator.

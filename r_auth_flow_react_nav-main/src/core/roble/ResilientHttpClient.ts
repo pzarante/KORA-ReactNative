@@ -4,7 +4,8 @@ const MAX_CONCURRENT_REQUESTS = 2;
 const MAX_RETRIES = 2;
 const RETRY_DELAY_MS = 1200;
 
-// [CONEXION] Único punto donde se hace fetch(): limita concurrencia, reintenta GET/PUT y evita GET duplicados.
+// [CONEXION] Único punto donde se hace fetch(): limita concurrencia (2), evita GET duplicados y reintenta GET/PUT.
+// Solo reintenta errores de red y 500/502/503/504, máx. 2 reintentos con backoff exponencial; POST nunca (evita inserts duplicados).
 export class ResilientHttpClient {
   private static activeRequests = 0;
   private static readonly waiters: (() => void)[] = [];
@@ -17,6 +18,7 @@ export class ResilientHttpClient {
       ? `${method}:${url}:${headers.get("Authorization") ?? ""}`
       : null;
 
+    // La clave incluye Authorization para no compartir respuestas entre sesiones distintas.
     if (dedupeKey) {
       const inFlight = this.inFlightGets.get(dedupeKey);
       if (inFlight) return this.cloneResponse(await inFlight);
@@ -40,7 +42,7 @@ export class ResilientHttpClient {
       try {
         await this.acquire();
         try {
-          response = await fetch(url, init); // [LLAMADA API] petición HTTP real
+          response = await fetch(url, init);
         } finally {
           this.release();
         }
@@ -75,6 +77,7 @@ export class ResilientHttpClient {
     else this.activeRequests -= 1;
   }
 
+  // El body de Response solo se lee una vez; cada GET que comparte la petición en vuelo recibe su copia.
   private static cloneResponse(response: Response): Response {
     return typeof response.clone === "function" ? response.clone() : response;
   }

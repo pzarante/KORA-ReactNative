@@ -35,8 +35,8 @@ const toMeeting = (row: any): Meeting => ({
 export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
   private readonly db: RobleDatabase;
 
-  // [INYECCION] Recibe AuthRemoteDataSource desde el contenedor DI
-  // [CONEXION] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID; el token se lee de AsyncStorage y authService solo lo renueva si responde 401
+  // [CONFIG] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID
+  // [CONEXION] Sin token de usuario RobleDatabase usa sesión anónima de invitado; el refresh por 401 solo aplica con usuario
   constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
     this.db = new RobleDatabase(authService, projectId);
   }
@@ -105,12 +105,12 @@ export class KoraNodeRemoteDataSourceImp implements KoraNodeDataSource {
     await this.db.update("reunion", id, { ...updates, updated_at: new Date().toISOString() }, "No se pudo guardar la reunión");
   }
 
-  // [CONEXION] Dispositivo simulado: no hay API real, solo espera un tiempo fijo
+  // [SIMULADO] Dispositivo simulado: no hay API real, solo espera un tiempo fijo
   waitForDevice(): Promise<void> {
     return wait(SIMULATED_DELAY_MS.sync);
   }
 
-  // [CONEXION] Resumen IA simulado localmente, no llama a ningún servidor
+  // [SIMULADO] Resumen IA simulado localmente, no llama a ningún servidor
   async generateSummary(context: SummaryContext) {
     await wait(SIMULATED_DELAY_MS.summary);
     return simulatedSummary(context);

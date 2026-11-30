@@ -57,7 +57,7 @@ export default function MyQRCodeModal({
           const file = new File(Paths.cache, `${fileName}.png`);
           if (file.exists) file.delete();
           file.write(base64, { encoding: "base64" });
-          // [CONEXION] Comparte/guarda el PNG del QR con expo-sharing en móvil
+          // Comparte/guarda el PNG del QR con expo-sharing en móvil
           if (!(await Sharing.isAvailableAsync())) throw new Error("Este dispositivo no permite guardar ni compartir archivos");
           // The share sheet offers "Guardar imagen", AirDrop, WhatsApp, correo...
           await Sharing.shareAsync(file.uri, { mimeType: "image/png", UTI: "public.png", dialogTitle: "Guardar mi KORA TAG" });
@@ -72,7 +72,7 @@ export default function MyQRCodeModal({
   };
 
   // ExploreScreen reads `id` (the userId) to open this person's KORA TAG profile.
-  // [CONEXION] Contenido del QR (KORA TAG): JSON con el id del usuario
+  // Payload del QR (KORA TAG): JSON con id y name
   const qrPayload = JSON.stringify({
     id: userId ?? "",
     name,

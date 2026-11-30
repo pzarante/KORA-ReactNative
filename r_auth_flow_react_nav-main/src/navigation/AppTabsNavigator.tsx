@@ -51,6 +51,7 @@ export default function AppTabsNavigator() {
           component={TAB_SCREENS[tab.name]}
           listeners={tab.name === "Create" ? ({ navigation }) => ({
             tabPress: (e) => {
+              // Impide cambiar de pestaña: "Crear" no es una pantalla, solo dispara el flujo.
               e.preventDefault();
               // [FLUJO] El "+" abre el flujo de crear proyecto o pide cuenta
               openCreate(navigation, isLoggedIn);

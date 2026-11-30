@@ -106,7 +106,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
 
           <TouchableOpacity
             accessibilityRole="link"
-            /* [FLUJO] Ir a recuperar contraseña */
             onPress={() => navigation.navigate("ForgotPassword")}
             style={styles.forgot}
           >
@@ -125,7 +124,6 @@ export default function LoginScreen({ navigation }: { navigation: any }) {
             <Text style={styles.footerText}>¿No tienes una cuenta?</Text>
             <TouchableOpacity
               accessibilityRole="link"
-              /* [FLUJO] Ir a registro */
               onPress={() => navigation.navigate("Signup")}
               testID="create-account-button"
             >

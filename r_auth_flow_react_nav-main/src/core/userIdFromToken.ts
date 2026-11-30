@@ -1,6 +1,6 @@
 export function userIdFromToken(token: string): string {
   try {
-    // [CONEXION] Decodifica el payload del JWT de Roble para sacar el user_id
+    // Solo decodifica el payload (NO verifica la firma, uso en cliente); prueba sub, uid, user_id, userId e id.
     const payload = token.split(".")[1];
     const decoded = JSON.parse(globalThis.atob(payload.replace(/-/g, "+").replace(/_/g, "/")));
     const userId = decoded.sub ?? decoded.uid ?? decoded.user_id ?? decoded.userId ?? decoded.id;

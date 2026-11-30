@@ -44,7 +44,6 @@ export default function WelcomeScreen({ navigation }: { navigation: any }) {
             accessibilityRole="button"
             accessibilityLabel="Iniciar sesión"
             testID="welcome-login-button"
-            /* [FLUJO] Ir a login */
             onPress={() => navigation.navigate("Login")}
             style={[styles.button, styles.primaryButton]}
           >
@@ -57,7 +56,6 @@ export default function WelcomeScreen({ navigation }: { navigation: any }) {
             accessibilityRole="button"
             accessibilityLabel="Registrarse"
             testID="welcome-signup-button"
-            /* [FLUJO] Ir a registro */
             onPress={() => navigation.navigate("Signup")}
             style={[styles.button, styles.secondaryButton]}
           >

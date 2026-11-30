@@ -11,8 +11,8 @@ import { Stack, stackOptions } from "./stack";
 export default function RootNavigator() {
   const { isLoggedIn, restoring } = useAuth();
 
+  // [FLUJO] Splash mientras se restaura la sesión guardada.
   // Without this, a saved session would flash the Welcome screen before jumping to the app.
-  // [FLUJO] Splash mientras se restaura la sesión guardada
   if (restoring) return <SplashScreen />;
 
   return (

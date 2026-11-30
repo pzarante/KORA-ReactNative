@@ -41,7 +41,8 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
 
   const update = (patch: Partial<NewProject>) => setDraft((current) => ({ ...current, ...patch }));
 
-  // [FLUJO] Envía el borrador compartido entre pasos del asistente para crear el proyecto
+  // [RIESGO] Si falla devuelve null y deja el error en estado; tras crear no limpia el borrador
+  // [LLAMADA API] Crea el proyecto en Roble con el borrador compartido entre pasos del asistente
   const create = async () => {
     setError(null);
     setSaving(true);
@@ -55,8 +56,8 @@ export function CreateProjectProvider({ children }: { children: React.ReactNode 
     }
   };
 
+  // [FLUJO] Estado del borrador compartido por todas las pantallas de creación
   return (
-    // [FLUJO] Estado del borrador compartido por todas las pantallas de creación
     <CreateProjectContext.Provider value={{ draft, update, create, saving, error }}>
       {children}
     </CreateProjectContext.Provider>

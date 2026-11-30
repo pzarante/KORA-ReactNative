@@ -131,7 +131,6 @@ export default function ForgotPasswordScreen({ navigation }: { navigation: any }
 
             <TouchableOpacity
               accessibilityRole="button"
-              /* [FLUJO] Volver a Login */
               onPress={() => navigation.navigate("Login")}
               style={styles.backButton}
               testID="back-to-login-button"

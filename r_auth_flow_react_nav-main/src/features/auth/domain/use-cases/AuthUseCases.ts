@@ -3,7 +3,7 @@ import { AuthRepository } from "../repositories/AuthRepository";
 
 /** Authentication operations used by the auth presentation layer. */
 export class AuthUseCases {
-  // [INYECCION] Recibe el repositorio de auth desde el contenedor DI
+  // [INYECCION] Recibe el repositorio de auth lo construye DIProvider
   constructor(private readonly repository: AuthRepository) {}
 
   login(email: string, password: string): Promise<void> {

@@ -10,7 +10,7 @@ import ScreenSurface from "@/src/shared/ui/ScreenSurface";
 import { ui } from "@/src/shared/ui/styles";
 import { colors } from "@/src/shared/ui/tokens";
 
-/** How long the fake camera "looks" before reading a tag. Tests set it to 0. */
+// [SIMULADO] Retardo fijo de la cámara falsa antes de "leer" un tag
 export const SCAN_DELAY_MS = { value: 2500 };
 
 const FRAME = 240;
@@ -20,7 +20,6 @@ const FRAME = 240;
  * after a moment, "reads" the tag of someone from the community who isn't you.
  */
 export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
-  // [INYECCION] Resuelve ProfileUseCases del contenedor DI
   const di = useDI();
   const profiles = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
   const projects = useProjectUseCases();
@@ -41,17 +40,17 @@ export default function KoraTagScanScreen({ navigation }: { navigation: any }) {
 
   useEffect(() => {
     let active = true;
-    // [CONEXION] Escaneo simulado: tras un retraso elige un perfil al azar de la comunidad
+    // [SIMULADO] Escaneo simulado: tras un retraso elige un perfil al azar de la comunidad
     setError(null);
     const timer = setTimeout(async () => {
       try {
         // [LLAMADA API] Lee usuario actual y todos los perfiles
         const [me, everyone] = await Promise.all([projects.currentUserId(), profiles.listProfiles()]);
+        // Excluye al propio usuario y a perfiles sin nombre
         const others = everyone.filter((p) => p.userId !== me && p.nombreCompleto.trim());
         if (!active) return;
         if (others.length === 0) return setError("No encontramos KORA TAGs de otras personas todavía.");
         const scanned = others[Math.floor(Math.random() * others.length)];
-        // [FLUJO] Reemplaza por el perfil escaneado
         navigation.replace("KoraTagProfile", { profile: scanned });
       } catch (err: any) {
         if (active) setError(err?.message ?? "No se pudo leer el KORA TAG");

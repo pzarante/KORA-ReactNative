@@ -5,10 +5,6 @@ import { friendlyStatusMessage, NOT_SAVED_MESSAGE } from "@/src/core/roble/frien
 import { AuthRemoteDataSource } from "@/src/features/auth/data/datasources/AuthRemoteDataSource";
 
 /**
- * Generic client for the Roble database API (read / insert / update), shared by every
- * feature's remote data source. Handles the session token, its refresh and guest sessions.
- */
-/**
  * Roble answers 201 to /insert even when it drops rows (unknown table or columns): they come back
  * in `skipped` with a reason. Returns that reason, or null when every row was saved.
  */
@@ -17,6 +13,10 @@ export function skippedReason(body: any): string | null {
   return skipped.length > 0 ? String(skipped[0]?.reason ?? "Roble no guardó la información") : null;
 }
 
+/**
+ * Generic client for the Roble database API (read / insert / update), shared by every
+ * feature's remote data source. Handles the session token, its refresh and guest sessions.
+ */
 // [CONEXION] Cliente de la base de datos Roble usado por ProjectRemoteDataSource y KoraNodeRemoteDataSource (Auth y Profile usan ResilientHttpClient directo).
 export class RobleDatabase {
   private readonly baseUrl: string;
@@ -76,7 +76,7 @@ export class RobleDatabase {
     return body?.inserted?.[0];
   }
 
-  // [CONEXION] Agrega el token (usuario o invitado) a cada petición y lo refresca si responde 401
+  // [CONEXION] Agrega el token a cada petición. Ante 401: con usuario refresca una vez (authService.refreshToken()) y reintenta; con invitado renueva la sesión anónima (guestAccessToken(true)).
   private async authorized(url: string, init: RequestInit): Promise<Response> {
     const send = (accessToken: string) =>
       ResilientHttpClient.request(url, {
@@ -112,6 +112,7 @@ export class RobleDatabase {
     return this.guestSession;
   }
 
+  // [CONEXION] Ciclo de vida de la sesión invitado: reutiliza la guardada, renueva con refresh-token o abre una anónima nueva.
   // Roble allows only 3 guest sign-ins per hour per IP, so the session is stored and refreshed, not recreated.
   // Kept apart from "token" so the app still treats the person as a guest.
   private async loadGuestToken(renew: boolean): Promise<string> {

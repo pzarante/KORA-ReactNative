@@ -26,6 +26,7 @@ export function useConfirmLeave(navigation: any, active: boolean) {
       leaving.current = true;
     },
     confirmExit: () => {
+      // Se marca antes del dispatch para que beforeRemove no vuelva a interceptar esta misma acción.
       leaving.current = true;
       // [FLUJO] Ejecuta la navegación que se había retenido
       navigation.dispatch(pending);

@@ -4,7 +4,7 @@ import { ProfileDataSource } from "../datasources/ProfileDataSource";
 
 /** Adapts the profile data source to the domain repository contract. */
 export class ProfileRepositoryImpl implements ProfileRepository {
-  // [INYECCION] Recibe el datasource de perfil (real o mock) desde el contenedor DI
+  // [INYECCION] Recibe el datasource de perfil (real o mock) lo construye DIProvider
   constructor(private readonly dataSource: ProfileDataSource) {}
 
   saveProfile(profile: ProfileDraft): Promise<void> {

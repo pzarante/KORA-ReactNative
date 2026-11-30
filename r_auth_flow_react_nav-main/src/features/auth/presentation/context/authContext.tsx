@@ -53,7 +53,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   // [INYECCION] Obtiene los casos de uso de auth y perfil del contenedor DI
   const authUseCases = useMemo(() => di.resolve<AuthUseCases>(TOKENS.AuthUseCases), [di]);
   const profileUseCases = useMemo(() => di.resolve<ProfileUseCases>(TOKENS.ProfileUseCases), [di]);
-  // [CONEXION] AsyncStorage para el borrador local del perfil
+  // [ALMACENAMIENTO] AsyncStorage para el borrador local del perfil
   const prefs = LocalPreferencesAsyncStorage.getInstance();
 
   const [loggedUser, setLoggedUser] = useState<AuthUser | null>(null);
@@ -69,7 +69,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const clearError = () => setError(null);
 
   useEffect(() => {
-    // [FLUJO] Al arrancar restaura la sesión guardada y decide si hay usuario logueado
+    // [FLUJO] Al arrancar restaura la sesión guardada (sin validar el token) y decide si hay usuario logueado
     authUseCases.getCurrentUser()
       .then((user) => {
         setLoggedUser(user);
@@ -83,7 +83,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   useEffect(() => {
-    // [CONEXION] Carga el borrador de perfil guardado localmente
+    // [ALMACENAMIENTO] Carga el borrador de perfil guardado localmente
     prefs.retrieveData<ProfileDraft>("profile_draft").then((saved) => {
       if (saved) setProfile({ ...emptyProfile, ...saved });
     });
@@ -106,7 +106,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const updateProfile = (patch: Partial<ProfileDraft>) => {
     setProfile((current) => {
       const next = { ...current, ...patch };
-      // [CONEXION] Persiste el borrador del perfil en AsyncStorage
+      // [ALMACENAMIENTO] Persiste el borrador del perfil en AsyncStorage
       void prefs.storeData("profile_draft", next);
       return next;
     });
@@ -121,6 +121,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const completeProfile = async(patch: Partial<ProfileDraft> = {}) => {
     clearError();
     const merged = { ...profile, ...patch };
+    // onboardingCompletado se recalcula siempre: true solo si el perfil cumple canJoinProjects (nombre y rol)
     const completed = { ...merged, onboardingCompletado: canJoinProjects(merged) };
     try {
       // [LLAMADA API] Guarda el perfil en Roble
@@ -214,6 +215,8 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       const pending = pendingSignup.current;
       if (pending?.email === email) {
         // [FLUJO] Solo si el registro se hizo en esta sesión de la app (pendingSignup en memoria): inicia sesión y manda al onboarding
+        // [LLAMADA API] Login con la contraseña guardada en memoria
+        // [RIESGO] Si validate() funciona pero login() falla, la cuenta queda verificada sin sesión y el error vuelve a VerifyEmail
         await authUseCases.login(email, pending.password);
         pendingSignup.current = null;
         resetProfile();
@@ -246,7 +249,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     }
   }
 
- // [FLUJO] Expone el estado global de sesión y perfil a toda la app
+  // [FLUJO] Expone el estado global de sesión y perfil a toda la app
   return (
     <AuthContext.Provider value={{ loggedUser, isLoggedIn, needsOnboarding, restoring, loading, error, clearError, login, signup, logout, forgotPassword, validate, resendCode, getLoggedUser, profile, updateProfile, completeProfile }}>
       {children}

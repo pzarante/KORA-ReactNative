@@ -28,7 +28,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   private readonly db: RobleDatabase;
 
   // [INYECCION] Recibe AuthRemoteDataSource desde el contenedor DI
-  // [CONEXION] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID; el token se lee de AsyncStorage y authService solo lo renueva si responde 401
+  // [CONFIG] projectId de Roble sale de EXPO_PUBLIC_ROBLE_PROJECT_ID; el token se lee de AsyncStorage y authService solo lo renueva si responde 401
   constructor(authService: AuthRemoteDataSource, projectId = process.env.EXPO_PUBLIC_ROBLE_PROJECT_ID) {
     this.db = new RobleDatabase(authService, projectId);
   }
@@ -78,6 +78,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     const updates = Object.fromEntries(
       Object.entries(changes).map(([field, value]) => [PROJECT_COLUMNS[field as keyof ProjectChanges], value]),
     );
+    // [RIESGO] No comprueba que quien edita sea el creador; solo lo restringe la navegación
     // [LLAMADA API] update de columnas en "proyecto"
     await this.db.update("proyecto", id, updates, "No se pudo guardar el proyecto");
   }
@@ -105,13 +106,14 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
     );
   }
 
+  // [RIESGO] Traga todos los errores (console.warn): notificaciones de mejor esfuerzo; los llamadores usan void
   async notify({ para, tipo, proyectoId, actorNombre, detalle }: NewNotification) {
     try {
       const me = await this.currentUserId();
       const recipients = [...new Set(para)].filter((id) => id && id !== me);
       if (recipients.length === 0) return;
       const createdAt = new Date().toISOString();
-      // [LLAMADA API] insert de una fila de "notificacion" por destinatario
+      // [LLAMADA API] Un solo insert con un array de filas de "notificacion" (una por destinatario)
       await this.db.insert(
         "notificacion",
         recipients.map((id) => ({
@@ -194,6 +196,7 @@ export class ProjectRemoteDataSourceImp implements ProjectDataSource {
   async sendRequest(request: { proyectoId: string; rol: string; mensaje: string; usuarioNombre: string }) {
     const usuarioId = await this.currentUserId();
     if (!usuarioId) throw new Error("Necesitas una cuenta para unirte a un proyecto");
+    // [RIESGO] No comprueba duplicados: depende de la UI
     // [LLAMADA API] insert de "solicitud" en estado pendiente
     await this.db.insert(
       "solicitud",

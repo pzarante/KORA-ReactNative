@@ -13,7 +13,7 @@ import { colors } from "@/src/shared/ui/tokens";
 /** Profile read from a KORA TAG (Figma p. 43): decide whether to add the person to a project. */
 export default function KoraTagProfileScreen({ navigation, route }: { navigation: any; route: any }) {
   const profile: UserProfile = route.params.profile;
-  // [FLUJO] Feed compartido para contar proyectos del perfil
+  // [LLAMADA API] Carga el feed: cuenta proyectos creados y colaboraciones aceptadas
   const { data: feed } = useFeed();
 
   return (

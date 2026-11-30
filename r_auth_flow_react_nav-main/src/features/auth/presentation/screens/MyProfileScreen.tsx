@@ -22,7 +22,6 @@ export default function MyProfileScreen({ navigation }: { navigation: any }) {
         joined: feed.requests.filter((r) => r.usuarioId === feed.userId && r.estado === "aceptada").length,
       }
     : undefined;
-  // [FLUJO] Abre la edición de perfil
   const edit = () => navigation.navigate("EditProfile");
 
   return (

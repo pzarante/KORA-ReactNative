@@ -1,7 +1,7 @@
 import { AuthUser } from "../../domain/entities/AuthUser";
 import { AuthRemoteDataSource } from "./AuthRemoteDataSource";
 
-// [CONEXION] Mock de auth: no llama a Roble (para pruebas en lugar del real)
+// [MOCK] Sin Roble: signUp devuelve false (salta VerifyEmail) y getCurrentUser devuelve null (no persiste sesión)
 export class MockAuthRemoteDataSource implements AuthRemoteDataSource {
   async login(): Promise<void> {}
 
