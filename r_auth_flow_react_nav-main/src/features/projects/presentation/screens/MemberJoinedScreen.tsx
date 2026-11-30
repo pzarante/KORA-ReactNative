@@ -22,7 +22,7 @@ export default function MemberJoinedScreen({ navigation, route }: { navigation: 
         <View style={styles.card}>
           <Initial name={request.usuarioNombre} size={72} />
           <View style={styles.cardText}>
-            <Text numberOfLines={1} style={styles.name}>{request.usuarioNombre}</Text>
+            <Text numberOfLines={2} style={styles.name}>{request.usuarioNombre}</Text>
             <Text style={styles.rol}>{request.rol}</Text>
           </View>
         </View>

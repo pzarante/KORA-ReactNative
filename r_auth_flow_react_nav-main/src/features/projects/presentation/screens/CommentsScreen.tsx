@@ -53,7 +53,7 @@ export default function CommentsScreen({ navigation, route }: { navigation: any;
       <Initial name={comment.autorNombre} size={reply ? 40 : 46} />
       <View style={styles.flex}>
         <View style={styles.commentHeader}>
-          <Text numberOfLines={1} style={styles.author}>{comment.autorNombre}</Text>
+          <Text numberOfLines={2} style={styles.author}>{comment.autorNombre}</Text>
           {comment.autorId && comment.autorId === project.creadorId ? (
             <View style={[ui.chip, styles.creator]}>
               <MaterialCommunityIcons name="crown-outline" size={14} color={colors.primary} />

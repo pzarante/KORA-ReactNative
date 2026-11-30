@@ -76,7 +76,7 @@ export default function TeamMembersScreen({ navigation, route }: { navigation: a
             <Initial name={member.name} size={64} />
             <View style={styles.info}>
               <View style={styles.nameLine}>
-                <Text numberOfLines={1} style={styles.name}>{member.name}</Text>
+                <Text numberOfLines={2} style={styles.name}>{member.name}</Text>
                 {member.creator ? (
                   <View style={ui.chip}>
                     <MaterialCommunityIcons name="crown-outline" size={16} color={colors.primary} />
